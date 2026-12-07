@@ -1,4 +1,5 @@
 import type { DbOrTx } from '../../db/client'
+import { companyContext } from '../../db/company-context'
 import type { AuditRepository } from './audit.repository'
 
 export interface AuditInput {
@@ -25,6 +26,7 @@ export class AuditService {
         after: input.after ?? null,
         reason: input.reason ?? null,
         userId: input.userId ?? null,
+        supportBy: companyContext()?.supportBy ?? null,
       },
       tx,
     )

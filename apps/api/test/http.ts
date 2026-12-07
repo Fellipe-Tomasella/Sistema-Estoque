@@ -1,6 +1,8 @@
 import { createApp } from '../src/app'
+import { services } from '../src/container'
+import { createHandler } from '../src/handler'
 
-const app = createApp()
+const handle = createHandler(createApp(), services)
 
 interface RequestOptions {
   body?: unknown
@@ -15,7 +17,7 @@ export async function request(method: string, path: string, options: RequestOpti
   if (options.body !== undefined && !isForm) headers['content-type'] = 'application/json'
   if (options.cookie) headers.cookie = options.cookie
 
-  const response = await app.handle(
+  const response = await handle(
     new Request(`http://localhost/api${path}`, {
       method,
       headers,

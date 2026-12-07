@@ -96,6 +96,11 @@ Se alterado depois: faixa âmbar com as diferenças.
 Dados da loja (comprovante), UF/município, fuso, regime (MEI), “regras fiscais validadas pelo contador” (switch), rodapé do comprovante,
 alterar senha, sair de todos os aparelhos, exportar dados (ZIP), tema.
 
+### 3.9 Administração (`/admin`, só de quem cuida do sistema)
+Login e topo escuros, para não confundir com o painel de uma loja. **Empresas**: situação, e-mail, último acesso e vendas em
+30 dias; “Nova empresa” termina no link para a dona criar a senha. **Empresa**: uso, contas, anotações, suspender/reativar,
+“Acessar como suporte” e histórico. Durante o suporte, as telas da loja (PDV incluído) ganham faixa e moldura âmbar com “Sair do suporte”.
+
 ## 4. Mensagens (exemplos de tom)
 
 - Sucesso: “Entrada salva: +12 peças.” · “Recebimento de R$ 50,00 registrado. Maria ainda deve R$ 100,00.”

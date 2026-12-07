@@ -14,6 +14,8 @@ export const auditLog = pgTable(
     after: jsonb(),
     reason: text(),
     userId: uuid().references(() => users.id),
+    /** Feito num acesso de suporte (RN-ADM-05): nome de quem administra. */
+    supportBy: text(),
     createdAt: createdAt(),
   },
   (table) => [index().on(table.entity, table.entityId)],

@@ -4,6 +4,7 @@
 export const PANEL_PATHS = [
   'api',
   'assets',
+  'admin',
   'produtos',
   'estoque',
   'vender',

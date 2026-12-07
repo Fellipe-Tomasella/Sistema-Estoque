@@ -7,6 +7,7 @@ version: "3.7"
 #     do primeiro deploy: o Postgres grava a senha na primeira subida.
 #   - SESSION_SECRET: texto aleatório longo (ex.: `openssl rand -hex 32`). Trocar depois desconecta todo mundo.
 #   - FIRST_USER_*: conta da dona, criada sozinha na primeira subida (só com o banco vazio).
+#   - ADMIN_*: a sua conta do painel de administração (criar empresas, suspender, dar suporte).
 
 services:
   estoque-app:
@@ -21,6 +22,11 @@ services:
       - FIRST_USER_NAME=TROQUE_NOME_DA_DONA
       - FIRST_USER_EMAIL=TROQUE_EMAIL_DA_DONA
       - FIRST_USER_PASSWORD=TROQUE_SENHA_PROVISORIA
+      # sua conta do painel de administração (https://DOMINIO/admin): criada sozinha quando ainda não existe nenhuma
+      # (senha mínima de 12 caracteres). Depois de entrar, troque a senha na chave do topo da tela.
+      - ADMIN_NAME=TROQUE_SEU_NOME
+      - ADMIN_EMAIL=TROQUE_SEU_EMAIL
+      - ADMIN_PASSWORD=TROQUE_SENHA_DO_PAINEL
       # atrás do Cloudflare (nuvem laranja): IP real de quem acessa, para o limite de tentativas do login.
       # Sem Cloudflare, apague a linha (o Traefik já manda o X-Real-IP).
       - CLIENT_IP_HEADER=cf-connecting-ip
@@ -79,7 +85,7 @@ services:
         condition: any
         delay: 5s
 
-  # Backup diário (pg_dump -Fc) às BACKUP_HOUR no fuso TZ, guardando KEEP_DAYS dias no volume estoque_backups.
+  # Backup diário de todas as empresas (um pg_dump -Fc por banco) às BACKUP_HOUR no fuso TZ, guardando KEEP_DAYS dias no volume estoque_backups.
   # As fotos são copiadas para /backups/media (só as novas: cada foto tem nome único e nunca muda).
   # Backup na hora: console do container estoque_estoque-backup → `sh /tmp/backup-agora.sh`.
   estoque-backup:
@@ -107,12 +113,20 @@ services:
         set -eu
         mkdir -p /backups
         cat > /tmp/backup-agora.sh <<'FIM'
-        f="/backups/$${PGDATABASE}-$$(date +%Y-%m-%d_%H%M).dump"
-        pg_dump -Fc -f "$$f.tmp" && mv "$$f.tmp" "$$f" && echo "$$(date '+%F %T') backup ok: $$f"
+        stamp=$$(date +%Y-%m-%d_%H%M)
+        failed=0
+        databases=$$(psql -d postgres -Atc "select datname from pg_database where datname ~ '^$${PGDATABASE}(_admin|_e_[0-9a-f]+)?\$$' order by 1") || exit 1
+        for db in $$databases; do
+          f="/backups/$$db-$$stamp.dump"
+          if pg_dump -Fc -d "$$db" -f "$$f.tmp" && mv "$$f.tmp" "$$f"; then echo "$$(date '+%F %T') backup ok: $$f"
+          else echo "$$(date '+%F %T') backup FALHOU: $$db" >&2; failed=1; fi
+        done
         mkdir -p /backups/media
         for m in /media/*.webp; do [ -e "$$m" ] && [ ! -e "/backups/media/$${m##*/}" ] && cp "$$m" /backups/media/; done
         echo "$$(date '+%F %T') fotos ok: $$(ls /backups/media | wc -l) arquivos"
-        find /backups -name "$${PGDATABASE}-*.dump" -mtime +"$${KEEP_DAYS}" -delete
+        # com falha, não apaga os antigos: podem ser a última cópia boa
+        [ "$$failed" = 0 ] && find /backups -maxdepth 1 -name "$${PGDATABASE}*.dump" -mtime +"$${KEEP_DAYS}" -delete
+        exit $$failed
         FIM
         until pg_isready -q; do sleep 2; done
         last=""

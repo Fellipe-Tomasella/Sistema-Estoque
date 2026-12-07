@@ -37,6 +37,10 @@ volumes: { pgdata-dev: {} }
 ```
 `docker/dev-init.sql` cria o banco `estoque_test` e as extensões `unaccent` e `pg_trgm` nos dois bancos.
 
+O sistema cria sozinho o banco central (`estoque_admin`) e um banco por empresa, então o usuário do Postgres precisa
+poder criar bancos. No Docker e em produção já pode. Com Postgres instalado na máquina, rode uma vez como administrador:
+`ALTER ROLE estoque CREATEDB;`
+
 ## 3. Imagem de produção (`docker/Dockerfile`)
 
 **Implementado** em `docker/Dockerfile` (decisão 035): o Bun executa o TypeScript da API direto (sem `dist/`),
@@ -169,11 +173,11 @@ Deploy: no Portainer, atualizar `APP_TAG` e “Update the stack” (ou webhook d
 
 ## 8. Backup e recuperação
 
-- `pg_dump -Fc` diário, 14 dias de retenção no volume `./backups` da VPS.
+- `pg_dump -Fc` diário de **todos os bancos** (um arquivo por banco: `estoque`, `estoque_admin` e `estoque_e_*`), 14 dias de retenção no volume da VPS. Se algum falhar, os antigos não são apagados.
 - Fotos dos produtos: volume `estoque_media` (`MEDIA_DIR=/app/media` na imagem), copiado para `/backups/media` no mesmo horário (só os arquivos novos; cada foto tem nome único).
 - **Cópia fora da VPS** (obrigatório para valer como backup): `rclone` para um storage de objetos ou outro servidor — **[A] definir destino**.
 - Restauração testada pelo menos uma vez antes de entrar em produção:
-  `pg_restore --clean --if-exists -d $DATABASE_URL backups/estoque-AAAA-MM-DD.dump`.
+  `pg_restore --clean --if-exists -d $DATABASE_URL backups/estoque-AAAA-MM-DD.dump`. Dá para restaurar uma empresa só: o banco dela está em `companies.database`, no central (passo a passo em `deploy/LEIA.md`).
 - Além do backup, a dona tem a **exportação ZIP** (RN-ACE-04) em Configurações.
 - Atualizações: migrations são só aditivas sempre que possível; antes de atualizar a imagem, rodar um backup manual
   (`docker exec estoque-backup sh /backup.sh once`).

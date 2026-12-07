@@ -259,7 +259,7 @@ export const CART_SCRIPT = `addEventListener('DOMContentLoaded', () => {
     const button = form.querySelector('button[type=submit]')
     button.disabled = true; button.textContent = 'Enviando…'
     try {
-      const res = await fetch('/api/public/orders', {
+      const res = await fetch('/api/public/orders?loja=' + encodeURIComponent(document.body.dataset.store), {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'idempotency-key': key },
         body: JSON.stringify({

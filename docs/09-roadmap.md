@@ -170,6 +170,15 @@ Docs: 11 (respostas na §8, decisão 039).
 - [ ] Interessados (contatos, carrinhos com contato) e produtos mais vistos.
 - [ ] E-mails (vendedora e cliente), E2E do pedido e publicação em produção.
 
+## Etapa 14 — Várias empresas e painel de administração
+Docs: 02 §3.9, 04 RN-ADM (decisão 045).
+- [x] Banco central e um banco por empresa; a loja existente vira a primeira empresa sem mudar dados, sessão nem endereço (testado em cópia do banco).
+- [x] Painel `/admin`: criar empresa, uso, suspender/reativar, link de senha, acesso de suporte, histórico.
+- [x] Backup de todos os bancos, conferido com restauração.
+- [ ] Publicar em produção e criar a conta do administrador.
+
+**Aceite:** uma empresa nunca vê dados de outra; empresa suspensa não entra e o site sai do ar; todo acesso de suporte fica registrado.
+
 ---
 
 ## Depois da v1 (só com confirmação)

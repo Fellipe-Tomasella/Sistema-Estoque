@@ -4,6 +4,7 @@ import type { StorefrontSettings } from '../../db/schema'
 import { ValidationError } from '../../shared/errors'
 import { mediaUrl } from '../../shared/media-storage'
 import type { AuditService } from '../audit/audit.service'
+import type { CompanyDirectory } from '../companies/company-directory'
 import type { SettingsService } from '../settings/settings.service'
 import type { CatalogEntry, StorefrontRepository, StorefrontSettingsUpdate } from './storefront.repository'
 import type { UpdateStorefrontInput } from './storefront.schemas'
@@ -61,6 +62,7 @@ export class StorefrontService {
     private readonly repo: StorefrontRepository,
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
+    private readonly companies: CompanyDirectory,
   ) {}
 
   getSettings(): Promise<StorefrontSettings> {
@@ -79,6 +81,8 @@ export class StorefrontService {
         { entity: 'storefront_settings', entityId: '1', action: 'update', before, after, userId },
         tx,
       )
+      // por último: se o endereço é de outra empresa, a transação inteira é desfeita
+      if (after.slug !== before.slug) await this.companies.claimSlug(after.slug)
       return after
     })
   }

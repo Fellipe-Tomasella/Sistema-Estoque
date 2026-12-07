@@ -1,6 +1,6 @@
 // Utilitários dos scripts de linha de comando rodados no servidor.
 import { parseArgs } from 'node:util'
-import { sql } from '../db/client'
+import { closeConnections } from '../db/client'
 import { AppError } from '../shared/errors'
 
 export function readOptions<T extends string>(names: readonly T[]): Record<T, string | undefined> {
@@ -30,6 +30,6 @@ export async function run(main: () => Promise<void>) {
   } catch (error) {
     fail(error instanceof AppError ? error.message : String(error))
   } finally {
-    await sql.end()
+    await closeConnections()
   }
 }

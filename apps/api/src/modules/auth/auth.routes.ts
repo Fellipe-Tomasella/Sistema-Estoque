@@ -1,5 +1,6 @@
 import { Elysia } from 'elysia'
 import { env } from '../../config/env'
+import { requireCompany } from '../../db/company-context'
 import { SESSION_COOKIE, authPlugin } from '../../shared/auth.plugin'
 import { clientInfo } from '../../shared/client-info'
 import { ChangePasswordBody, ForgotPasswordBody, LoginBody, ResetPasswordBody } from './auth.schemas'
@@ -40,7 +41,17 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
     },
     { auth: true },
   )
-  .get('/me', ({ user }) => ({ user }), { auth: true })
+  .get(
+    '/me',
+    ({ user, session }) => ({
+      user,
+      /** Acesso de suporte (RN-ADM-05): a tela mostra a faixa de aviso. */
+      support: session.supportBy
+        ? { by: session.supportBy, company: requireCompany().name, expiresAt: session.expiresAt.toISOString() }
+        : null,
+    }),
+    { auth: true },
+  )
   .post(
     '/forgot-password',
     async ({ body, services }) => {

@@ -1,10 +1,13 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAdminStore } from '@/stores/admin.store'
 import { useAuthStore } from '@/stores/auth.store'
 
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
     public?: boolean
+    /** Painel de administração: usa a sessão de `/admin`, não a da loja. */
+    admin?: boolean
   }
 }
 
@@ -185,6 +188,32 @@ const routes: RouteRecordRaw[] = [
   // Layout persistente: o menu é montado uma vez; só a área de conteúdo troca.
   // Vem antes do layout de acesso: os dois têm path '/', e '/' precisa cair aqui.
   { path: '/', component: () => import('@/layouts/AppLayout.vue'), children: appRoutes },
+  // painel de administração (RN-ADM): login e layout próprios
+  {
+    path: '/admin/entrar',
+    name: 'admin-login',
+    component: () => import('@/modules/admin/pages/AdminLoginPage.vue'),
+    meta: { title: 'Administração', admin: true, public: true },
+  },
+  {
+    path: '/admin',
+    component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { admin: true },
+    children: [
+      {
+        path: '',
+        name: 'admin-companies',
+        component: () => import('@/modules/admin/pages/CompaniesPage.vue'),
+        meta: { title: 'Empresas' },
+      },
+      {
+        path: 'empresas/:id',
+        name: 'admin-company',
+        component: () => import('@/modules/admin/pages/CompanyPage.vue'),
+        meta: { title: 'Empresa' },
+      },
+    ],
+  },
   // impressão de etiquetas: página limpa, fora do layout (RN-PRO-16)
   {
     path: '/estoque/etiquetas',
@@ -234,6 +263,12 @@ export const router = createRouter({
 
 // RN-ACE-01: tudo exige login, exceto as telas públicas de acesso.
 router.beforeEach(async (to) => {
+  if (to.meta.admin) {
+    const store = useAdminStore()
+    if (!store.checked) await store.loadSession().catch(() => null)
+    if (to.meta.public) return store.admin ? { name: 'admin-companies' } : true
+    return store.admin ? true : { name: 'admin-login', query: to.path === '/admin' ? {} : { voltar: to.fullPath } }
+  }
   const auth = useAuthStore()
   if (!auth.checked) await auth.loadSession().catch(() => null)
   if (to.meta.public) return auth.user && to.name === 'login' ? { name: 'home' } : true

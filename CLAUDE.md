@@ -9,6 +9,9 @@ Sistema web (com PWA) para uma loja on-line de roupas operada por **uma única p
 Controla produtos com variações (cor/tamanho), estoque, vendas (PDV), pagamentos (dinheiro, Pix, cartão, fiado),
 clientes e fiado, cancelamentos, devoluções/trocas, relatórios, fechamento diário e o tratamento fiscal de um **MEI**.
 
+O mesmo sistema atende **várias empresas** (decisão 045): um banco por empresa, um banco central e o painel `/admin` só de
+quem cuida do sistema. Dentro de cada empresa continua sendo uma loja e uma usuária.
+
 Foco: **notebook (desktop)**. Celular: consulta e operações simples, instalável como PWA. Sem uso off-line.
 
 ## Ordem de leitura
@@ -47,6 +50,9 @@ bun run db:up                    # Postgres via docker-compose.dev.yml (db:down 
                                  # ou Postgres instalado: role/senha estoque, bancos estoque e estoque_test
 bun run db:generate              # gera migration a partir do schema Drizzle
 bun run db:migrate               # aplica migrations
+                                 # (central + todas as empresas; o usuário do Postgres precisa de CREATEDB)
+bun run --filter @estoque/api db:generate:admin   # migration do banco central (db/platform)
+bun run --filter @estoque/api admin:create --name "…" --email "…"   # conta do painel /admin
 bun run db:seed                  # dados de exemplo (só dev)
 bun run test                     # testes da API (bun test) contra banco de teste
 bun run test:e2e                 # Playwright A1–A10 + login (sobe API 3100 e web 5174 no banco de teste)
@@ -66,9 +72,10 @@ docker build -f docker/Dockerfile -t sistema-estoque .   # imagem única (API + 
 7. **Nada financeiro é apagado.** Vendas, pagamentos, movimentos e devoluções são anulados/estornados com motivo, nunca `DELETE`.
 8. **Idempotência:** confirmação de venda, recebimentos e cancelamentos devem ser seguros contra clique duplo, recarregamento e dois dispositivos (ver RN-VEN-08, RN-FIA-09, RN-CAN-07).
 9. **Textos da interface em português do Brasil.** Código, nomes de tabelas e variáveis em inglês (glossário em docs/03).
-10. **Não adicionar** metas, KPIs, dashboards comerciais, multiusuário, multiempresa, marketplace, integrações (maquininha, bancos, redes sociais, transportadoras, emissor fiscal) sem pedido registrado em `docs/decisoes.md`.
+10. **Não adicionar** metas, KPIs, dashboards comerciais, multiusuário, planos/cobrança das empresas, marketplace, integrações (maquininha, bancos, redes sociais, transportadoras, emissor fiscal) sem pedido registrado em `docs/decisoes.md`.
 11. **Comprovante não é nota fiscal.** Todo comprovante traz “Não é documento fiscal”. Ver docs/07.
 12. Commits pequenos, mensagem em português, prefixo convencional (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+13. **Empresas isoladas (RN-ADM-02):** `db` é sempre o banco da empresa da requisição (`runInCompany`). Nada de dado de loja em variável global ou cache sem a chave da empresa, nem consulta que junte empresas fora de `modules/companies`.
 
 ## Definição de pronto (por tarefa)
 

@@ -85,9 +85,12 @@ Entram porque o modelo já precisa deles e não pesam no cadastro (todos opciona
 
 ### 3.5 Fora de escopo (não fazer sem pedido)
 
-Multiusuário, múltiplas lojas/estoques, vitrine, app de clientes, metas/KPIs, cobrança automática, juros/multa, limite
+Multiusuário, múltiplos estoques na mesma loja, vitrine, app de clientes, metas/KPIs, cobrança automática, juros/multa, limite
 de crédito, integração com maquininha, bancos, WhatsApp, Instagram, transportadoras, conciliação bancária, contas a pagar,
 taxas da maquininha, despesas.
+
+> Desde a decisão 045 o mesmo sistema atende **várias empresas**, uma isolada da outra, com um painel de administração
+> para quem cuida do sistema. Para cada loja continua valendo tudo o que está neste documento: uma loja, uma usuária.
 
 ## 4. Usuária e contexto de uso
 

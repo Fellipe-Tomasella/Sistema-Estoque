@@ -1,12 +1,17 @@
 // Composição: cria repositories e services uma vez só. Sem framework de DI.
 import pkg from '../package.json'
 import { env } from './config/env'
-import { db } from './db/client'
+import { db, platformDb } from './db/client'
+import { AdminAuthService } from './modules/admin/admin-auth.service'
+import { AdminRepository } from './modules/admin/admin.repository'
 import { AuditRepository } from './modules/audit/audit.repository'
 import { AuditService } from './modules/audit/audit.service'
 import { AuthRepository } from './modules/auth/auth.repository'
 import { AuthService } from './modules/auth/auth.service'
 import { CancellationsService } from './modules/cancellations/cancellations.service'
+import { CompaniesRepository } from './modules/companies/companies.repository'
+import { CompaniesService } from './modules/companies/companies.service'
+import { CompanyDirectory } from './modules/companies/company-directory'
 import { CustomersRepository } from './modules/customers/customers.repository'
 import { CustomersService } from './modules/customers/customers.service'
 import { ExportsRepository } from './modules/exports/exports.repository'
@@ -65,11 +70,12 @@ export function createContainer() {
     audit: new AuditRepository(db),
     auth: new AuthRepository(db),
     closings: new ClosingsRepository(db),
+    companies: new CompaniesRepository(platformDb),
     customers: new CustomersRepository(db),
     dashboard: new DashboardRepository(db),
     exports: new ExportsRepository(db),
     fiscal: new FiscalRepository(db),
-    health: new HealthRepository(db),
+    health: new HealthRepository(platformDb),
     imports: new ImportsRepository(db),
     integrity: new IntegrityRepository(db),
     payments: new PaymentsRepository(db),
@@ -87,6 +93,7 @@ export function createContainer() {
     webOrders: new WebOrdersRepository(db),
   }
 
+  const directory = new CompanyDirectory(repositories.companies)
   const audit = new AuditService(repositories.audit)
   const settings = new SettingsService(repositories.settings, audit)
   const stock = new StockService(repositories.stock)
@@ -132,7 +139,12 @@ export function createContainer() {
 
   const saleDrafts = new SaleDraftsService(repositories.sales, sales, customers)
 
+  const auth = new AuthService(repositories.auth, audit, mailer, env.appOrigin, directory)
+
   return {
+    directory,
+    companies: new CompaniesService(repositories.companies, directory, auth, settings, mailer),
+    adminAuth: new AdminAuthService(new AdminRepository(platformDb)),
     mailer,
     media,
     audit,
@@ -146,7 +158,7 @@ export function createContainer() {
     receivables,
     receivableReceipts,
     fiscal,
-    auth: new AuthService(repositories.auth, audit, mailer, env.appOrigin),
+    auth,
     health: new HealthService(repositories.health, process.env.APP_VERSION ?? pkg.version, media),
     imports: new ImportsService(repositories.imports, products, audit),
     integrity: new IntegrityService(repositories.integrity),
@@ -185,7 +197,7 @@ export function createContainer() {
     saleDrafts,
     stockAdjustments: new StockAdjustmentsService(stock, settings, audit),
     stockEntries: new StockEntriesService(repositories.stockEntries, stock, settings),
-    storefront: new StorefrontService(repositories.storefront, settings, audit),
+    storefront: new StorefrontService(repositories.storefront, settings, audit, directory),
     webOrders: new WebOrdersService(
       repositories.webOrders,
       repositories.storefront,

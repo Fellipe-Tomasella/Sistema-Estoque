@@ -3,12 +3,14 @@ import { Download, HardDriveDownload } from '@lucide/vue'
 import PageHeader from '@/components/common/PageHeader.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { useAuthStore } from '@/stores/auth.store'
 import InstallCard from '../components/InstallCard.vue'
 import SecurityCard from '../components/SecurityCard.vue'
 import StoreSettingsCard from '../components/StoreSettingsCard.vue'
 import StorefrontCard from '../components/StorefrontCard.vue'
 
 /** Configurações (06 §Configurações): loja, loja virtual, acesso, cópia dos dados e instalar no celular. */
+const auth = useAuthStore() // no acesso de suporte, a senha é só da dona (RN-ADM-05)
 </script>
 
 <template>
@@ -19,7 +21,7 @@ import StorefrontCard from '../components/StorefrontCard.vue'
       <StorefrontCard />
     </div>
     <div class="space-y-4">
-      <SecurityCard />
+      <SecurityCard v-if="!auth.support" />
       <Card class="gap-3 p-5 shadow-sm">
         <h2 class="flex items-center gap-2 font-semibold">
           <HardDriveDownload class="size-4 text-brand" /> Seus dados

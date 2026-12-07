@@ -58,7 +58,7 @@ Convenções: `id uuid PK` (v7), `created_at timestamptz default now()`, `update
 
 **users** — `id`, `name`, `email` (unique, lower), `password_hash`, `created_at`, `updated_at`.
 
-**sessions** — `id`, `user_id` FK, `token_hash` (unique), `user_agent`, `ip`, `expires_at`, `last_seen_at`, `created_at`.
+**sessions** — `id`, `user_id` FK, `token_hash` (unique), `user_agent`, `ip`, `expires_at`, `last_seen_at`, `created_at`, `support_by` (nome do administrador, no acesso de suporte — RN-ADM-05).
 
 **password_resets** — `id`, `user_id`, `token_hash` (unique), `expires_at`, `used_at`, `created_at`.
 
@@ -312,7 +312,16 @@ Convenções: `id uuid PK` (v7), `created_at timestamptz default now()`, `update
 
 ### 3.10 Auditoria
 
-**audit_log** — `entity`, `entity_id`, `action`, `before jsonb`, `after jsonb`, `reason`, `user_id`, `created_at`.
+**audit_log** — `entity`, `entity_id`, `action`, `before jsonb`, `after jsonb`, `reason`, `user_id`, `created_at`, `support_by`.
+
+### 3.11 Banco central (`<banco principal>_admin`, decisão 045)
+
+As tabelas acima existem em **cada** banco de empresa. O central não tem dado de loja:
+
+- **companies** — `key` (12 hex), `name`, `database`, `status` (`active`/`suspended`), `status_reason`, `notes`, `site_slug` (unique), `is_primary`.
+- **company_accounts** — `email` (PK) → `company_id`: de qual empresa é cada e-mail. A senha fica no banco da empresa.
+- **admins**, **admin_sessions** — quem administra o sistema.
+- **admin_log** — o que foi feito no painel (`create`, `update`, `suspend`, `reactivate`, `access_link`, `support`). Só INSERT.
 
 ## 4. Invariantes (testar e ter script de verificação)
 

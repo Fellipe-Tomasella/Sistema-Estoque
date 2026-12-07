@@ -3,7 +3,8 @@
 import { env } from '../src/config/env'
 import { services } from '../src/container'
 import { runMigrations } from '../src/db/migrate'
-import { sql } from '../src/db/client'
+import { closeConnections } from '../src/db/client'
+import { useCompanyOutsideRequests } from '../src/db/company-context'
 import { resetDatabase } from './db'
 
 export const E2E_USER = { name: 'Dona E2E', email: 'e2e@loja.test', password: 'senha-e2e-123' }
@@ -11,6 +12,7 @@ export const E2E_USER = { name: 'Dona E2E', email: 'e2e@loja.test', password: 's
 if (!env.isTest) throw new Error('O cenário E2E só roda no banco de teste (NODE_ENV=test).')
 
 await runMigrations()
+useCompanyOutsideRequests((await services.directory.primary())!)
 await resetDatabase()
 
 const user = await services.auth.createUser(E2E_USER)
@@ -37,5 +39,5 @@ await services.products.create(
 )
 await services.customers.create({ name: 'Maria Teste', phone: '(11) 90000-0001' })
 
-await sql.end()
+await closeConnections()
 console.log('Cenário E2E pronto.')

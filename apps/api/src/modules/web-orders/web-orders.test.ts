@@ -54,7 +54,10 @@ const order = (overrides: Record<string, unknown> = {}) => ({
 
 // IP próprio por envio: o limite por IP vale para o processo inteiro de testes
 const send = (body: unknown, key: string = crypto.randomUUID(), ip: string = crypto.randomUUID()) =>
-  request('POST', '/public/orders', { body, headers: { 'idempotency-key': key, 'x-real-ip': ip } })
+  request('POST', '/public/orders?loja=jooliv-lingeries', {
+    body,
+    headers: { 'idempotency-key': key, 'x-real-ip': ip },
+  })
 
 describe('pedido pelo site (sem login)', () => {
   test('RN-LOJ-05/06: grava com o preço do site, não mexe no estoque e avisa vendedora e cliente', async () => {

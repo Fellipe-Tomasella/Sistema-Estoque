@@ -1,5 +1,6 @@
 import { PANEL_PATHS } from '@estoque/shared'
 import { env } from '../../../config/env'
+import { runInCompany } from '../../../db/company-context'
 import type { Services } from '../../../container'
 import { SESSION_COOKIE } from '../../../shared/auth.plugin'
 import { cartPage, homePage, notFoundPage, privacyPage, productPage, productPath, type SiteContext } from './pages'
@@ -26,6 +27,19 @@ export async function renderStorefront(
   const [slug, ...rest] = url.pathname.split('/').filter(Boolean).map(decodeURIComponent)
   if (!slug || slug.includes('.') || (PANEL_PATHS as readonly string[]).includes(slug)) return null
 
+  // RN-ADM-02/03: o endereço diz de qual empresa é o site; empresa suspensa fica fora do ar
+  const company = await services.directory.bySlug(slug)
+  if (!company || company.status === 'suspended') return null
+  return runInCompany(company, () => renderSite(services, url, cookies, slug, rest))
+}
+
+async function renderSite(
+  services: Services,
+  url: URL,
+  cookies: Record<string, string | undefined>,
+  slug: string,
+  rest: string[],
+): Promise<Response | null> {
   const site = await services.storefront.site(slug)
   if (!site) return null
   const preview = !site.settings.enabled

@@ -2,6 +2,8 @@
 // Conta de desenvolvimento: dona@loja.dev / senha-dev-123
 import { services } from '../container'
 import { env } from '../config/env'
+import { useCompanyOutsideRequests } from './company-context'
+import { runMigrations } from './migrate'
 import { run } from '../scripts/cli'
 
 const DEV_EMAIL = 'dona@loja.dev'
@@ -9,6 +11,8 @@ const DEV_PASSWORD = 'senha-dev-123'
 
 await run(async () => {
   if (env.isProduction) throw new Error('Seed é só para desenvolvimento.')
+  await runMigrations()
+  useCompanyOutsideRequests((await services.directory.primary())!)
 
   const existing = await services.products.list({ status: 'all', pageSize: 1 })
   if (existing.total > 0) {

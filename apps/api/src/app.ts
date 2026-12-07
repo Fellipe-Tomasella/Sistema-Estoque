@@ -1,4 +1,5 @@
 import { Elysia } from 'elysia'
+import { adminRoutes } from './modules/admin/admin.routes'
 import { authRoutes } from './modules/auth/auth.routes'
 import { customersRoutes } from './modules/customers/customers.routes'
 import { exportsRoutes } from './modules/exports/exports.routes'
@@ -25,6 +26,7 @@ export function createApp() {
     .use(originCheck)
     .use(healthRoutes)
     .use(authRoutes)
+    .use(adminRoutes)
     .use(settingsRoutes)
     .use(mediaRoutes)
     .use(productsRoutes)

@@ -30,6 +30,12 @@ export const env = {
     email: optional('FIRST_USER_EMAIL'),
     password: optional('FIRST_USER_PASSWORD'),
   },
+  /** Primeira conta do painel de administração (/admin), só se ainda não existe nenhuma. */
+  firstAdmin: {
+    name: optional('ADMIN_NAME'),
+    email: optional('ADMIN_EMAIL'),
+    password: optional('ADMIN_PASSWORD'),
+  },
   /** Cabeçalho com o IP real de quem acessa, preenchido pelo proxy. */
   clientIpHeader: (optional('CLIENT_IP_HEADER') ?? 'x-real-ip').toLowerCase(),
   appOrigin: required('APP_ORIGIN'),

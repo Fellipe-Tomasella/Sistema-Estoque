@@ -18,7 +18,7 @@ O tipo `App` exportado em `apps/api/src/app.ts` alimenta o Eden Treaty no front 
 | POST | `/auth/login` | `{ email, password }` → cookie + `{ user }`. Rate limit. |
 | POST | `/auth/logout` | apaga sessão atual |
 | POST | `/auth/logout-all` | apaga todas as sessões do usuário |
-| GET | `/auth/me` | usuário atual ou 401 |
+| GET | `/auth/me` | `{ user, support }` ou 401; `support` = `{ by, company, expiresAt }` no acesso de suporte (RN-ADM-05) |
 | POST | `/auth/forgot-password` | `{ email }` → sempre 200 (não revela se existe) |
 | POST | `/auth/reset-password` | `{ token, password }` |
 | POST | `/auth/change-password` | `{ current, next }` |
@@ -136,6 +136,19 @@ O tipo `App` exportado em `apps/api/src/app.ts` alimenta o Eden Treaty no front 
 
 ## Exportação (`modules/exports`)
 | GET | `/exports/full.zip` | RN-ACE-04 |
+
+## Administração (`modules/admin`, `modules/companies`) — RN-ADM
+Sessão própria (cookie `adm`); o login das lojas recebe 401 aqui.
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| POST | `/admin/login` · `/admin/logout` · `/admin/change-password` | acesso do administrador |
+| GET | `/admin/me` | administrador atual ou 401 |
+| GET · POST | `/admin/companies` | lista com uso · cria `{ name, ownerName, ownerEmail, notes? }` → `{ company, access: { url, emailed, … } }` |
+| GET · PATCH | `/admin/companies/:id` | detalhe com histórico · `{ name?, notes? }` |
+| POST | `/admin/companies/:id/suspend` · `/reactivate` | `{ reason? }` · sem corpo |
+| POST | `/admin/companies/:id/access-link` | `{ email }` → link de senha (7 dias) |
+| POST | `/admin/companies/:id/support` | `{ reason }` → abre a sessão de suporte (cookie `sid`, 2 h) |
 
 ## Loja virtual (`modules/storefront`) — docs/11
 

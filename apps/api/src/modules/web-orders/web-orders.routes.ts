@@ -1,6 +1,8 @@
 import { Elysia } from 'elysia'
+import { currentCompany } from '../../db/company-context'
 import { authPlugin } from '../../shared/auth.plugin'
 import { clientInfo } from '../../shared/client-info'
+import { BusinessRuleError } from '../../shared/errors'
 import { requireIdempotencyKey } from '../../shared/idempotency'
 import { servicesPlugin } from '../../shared/services.plugin'
 import { IdParams } from '../products/products.schemas'
@@ -10,6 +12,8 @@ import { CreateWebOrderBody, ListWebOrdersQuery, WebOrderStatusBody } from './we
 export const publicOrdersRoutes = new Elysia({ prefix: '/public' }).use(servicesPlugin).post(
   '/orders',
   ({ body, headers, request, server, services, set }) => {
+    // `?loja=` não é de nenhuma empresa ativa (RN-ADM-03)
+    if (!currentCompany()) throw new BusinessRuleError('A loja está fora do ar no momento.')
     set.status = 201
     return services.webOrders.create(body, requireIdempotencyKey(headers), clientInfo(request, server).ip)
   },

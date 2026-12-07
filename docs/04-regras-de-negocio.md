@@ -216,6 +216,19 @@ Para o dia D (`business_date`):
 | RN-ACE-04 | **Exportar dados**: ZIP com CSVs de produtos, variações, movimentos, clientes, vendas, itens, pagamentos, dívidas, devoluções. | C |
 | RN-ACE-05 | Toda gravação mostra confirmação explícita do que foi salvo (toast + estado na tela). | C |
 
+## RN-ADM — Administração das empresas (decisão 045)
+
+Painel em `/admin`, só de quem cuida do sistema. As lojas não o veem.
+
+| ID | Regra | Origem |
+| --- | --- | --- |
+| RN-ADM-01 | **Criar empresa**: nome, nome e e-mail da dona. Cria um banco só dela, a conta e um link para a dona criar a própria senha (o administrador nunca sabe a senha). Um e-mail pertence a uma empresa só. Se algo falhar no meio, nada fica criado. A lista mostra situação, contas, último acesso da dona (suporte não conta), produtos, fotos, vendas e tamanho do banco. | Dev |
+| RN-ADM-02 | **Isolamento**: cada empresa tem o próprio banco; a empresa é definida pela sessão (painel) ou pelo endereço do site (público). Requisição sem empresa não alcança banco de loja nenhum. O endereço do site é único entre as empresas. | Dev |
+| RN-ADM-03 | **Suspender** bloqueia o login e as sessões abertas e tira o site do ar na hora, com motivo opcional que só o administrador vê. Nenhum dado é apagado; **reativar** devolve tudo como estava. Não existe excluir empresa pela tela. | Dev |
+| RN-ADM-04 | **Link para nova senha**: vale 7 dias e uma vez só; mostrado na tela para copiar e enviado por e-mail quando há SMTP. | Dev |
+| RN-ADM-05 | **Acesso de suporte**: entra na empresa sem a senha da dona, com motivo obrigatório, por até 2 horas (não renova). Faixa e moldura avisam em todas as telas; o acesso vai para o histórico do painel e as ações ficam na auditoria da loja com o nome de quem deu suporte. O suporte não troca a senha da dona nem desconecta os aparelhos dela. Funciona também em empresa suspensa. | Dev |
+| RN-ADM-06 | **Só administradores** entram no painel: conta, senha (mínimo 12 caracteres) e sessão (12 h) separadas das lojas; o login de uma loja não serve. Limite de tentativas igual ao do login. | Dev |
+
 ---
 
 ## Cenários de aceite (seção 13 do contexto) — viram testes E2E e de serviço

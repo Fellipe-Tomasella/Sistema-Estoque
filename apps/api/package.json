@@ -11,9 +11,11 @@
     "start": "bun src/index.ts",
     "test": "bun test --env-file=../../.env",
     "db:generate": "bun --env-file=../../.env x drizzle-kit generate",
+    "db:generate:admin": "bun x drizzle-kit generate --config drizzle-admin.config.ts",
     "db:migrate": "bun --env-file=../../.env src/db/migrate.ts",
     "db:seed": "bun --env-file=../../.env src/db/seed.ts",
     "user:create": "bun --env-file=../../.env src/scripts/create-user.ts",
+    "admin:create": "bun --env-file=../../.env src/scripts/create-admin.ts",
     "user:reset-password": "bun --env-file=../../.env src/scripts/reset-password.ts",
     "check-integrity": "bun --env-file=../../.env src/scripts/check-integrity.ts"
   },

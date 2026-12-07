@@ -1,8 +1,8 @@
 import { sql } from 'drizzle-orm'
-import type { DbOrTx } from '../../db/client'
+import type { platformDb } from '../../db/client'
 
 export class HealthRepository {
-  constructor(private readonly db: DbOrTx) {}
+  constructor(private readonly db: typeof platformDb) {}
 
   async ping(): Promise<void> {
     await this.db.execute(sql`select 1`)

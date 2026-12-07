@@ -20,6 +20,8 @@ export const sessions = pgTable(
     tokenHash: text().notNull().unique(),
     userAgent: text(),
     ip: text(),
+    /** Acesso de suporte (RN-ADM-05): nome de quem administra. null = login normal. */
+    supportBy: text(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     createdAt: createdAt(),

@@ -45,6 +45,7 @@ Aponte o domínio escolhido (ex.: `estoque.hyperdynamis.com`) para a VPS, igual 
    - `TROQUE_SENHA_DO_BANCO` (3 vezes) → uma senha longa (`openssl rand -hex 24`);
    - `TROQUE_SEGREDO_LONGO_ALEATORIO` → `openssl rand -hex 32`;
    - `TROQUE_NOME_DA_DONA`, `TROQUE_EMAIL_DA_DONA`, `TROQUE_SENHA_PROVISORIA` (mínimo 8 caracteres) → a primeira conta;
+   - `TROQUE_SEU_NOME`, `TROQUE_SEU_EMAIL`, `TROQUE_SENHA_DO_PAINEL` (mínimo 12 caracteres) → a sua conta do painel de administração;
    - `CLIENT_IP_HEADER`: deixe se o domínio passa pelo Cloudflare (nuvem laranja); apague se não passa.
 2. Portainer → Stacks → Add stack → nome **`estoque`** → Web editor → cole → Deploy the stack.
 3. Confira `https://SEU_DOMINIO/api/health` → `{"ok":true,"db":true,...}`.
@@ -62,9 +63,20 @@ Para redefinir uma senha esquecida: console do container `estoque_estoque-app…
 Entrar no site → Configurações (nome da loja, CNPJ, UF, **fuso horário**) → cadastrar ou importar os produtos com a
 contagem real → no celular, Configurações → Instalar no celular.
 
+## Painel de administração (várias empresas)
+
+`https://SEU_DOMINIO/admin`, com a conta `ADMIN_*` da stack (criada sozinha quando ainda não existe nenhuma). Troque a
+senha no primeiro acesso, no ícone de chave. Lá você cria empresas, vê o uso, suspende/reativa, manda link de senha e
+entra como suporte. Cada empresa tem o próprio banco (`estoque_e_…`); a primeira continua em `estoque`.
+
+- Esqueceu a senha do painel: console do `estoque-app` → `bun apps/api/src/scripts/create-admin.ts --reset sim --email "…"`.
+- **Quem já usava antes desta versão**: faça um backup, acrescente as três linhas `ADMIN_*`, troque o bloco
+  `estoque-backup` pelo do modelo novo (o antigo só copia a primeira empresa) e atualize a stack. Os dados, o login e o
+  endereço da loja continuam iguais.
+
 ## Backup
 
-O serviço `estoque-backup` faz `pg_dump` todo dia às 3h (fuso `TZ`) e guarda 14 dias no volume `estoque_backups`.
+O serviço `estoque-backup` faz `pg_dump` de todas as empresas todo dia às 3h (um arquivo por banco, fuso `TZ`) e guarda 14 dias no volume `estoque_backups`.
 As fotos dos produtos (volume `estoque_media`) são copiadas junto para `/backups/media`.
 
 - Backup na hora (ex.: antes de atualizar): console do container `estoque_estoque-backup…` → `sh /tmp/backup-agora.sh`.
@@ -72,6 +84,9 @@ As fotos dos produtos (volume `estoque_media`) são copiadas junto para `/backup
   (pendência: definir destino — storage de objetos, outro servidor ou o seu computador).
 - Restaurar (console do `estoque-backup`): `pg_restore --clean --if-exists -d estoque /backups/estoque-AAAA-MM-DD_HHMM.dump`.
   Pare o `estoque-app` antes (Services → escalar para 0) e volte para 1 depois.
+- Restaurar uma empresa só: veja o banco dela com `psql -d estoque_admin -c "select name, database from companies"` e use
+  esse nome no lugar de `estoque` no comando acima. Se o banco não existe mais, crie antes: `createdb NOME_DO_BANCO`.
+  Servidor novo: restaure `estoque`, `estoque_admin` e todos os `estoque_e_*`.
 - Fotos: o volume `estoque_media` só é montado para leitura no backup; para restaurar, num container com os dois
   volumes, `cp -rn /backups/media/. /app/media/`.
 

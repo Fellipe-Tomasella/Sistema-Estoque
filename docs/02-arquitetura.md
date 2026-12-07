@@ -244,6 +244,17 @@ Códigos em `packages/shared/enums.ts` (`ErrorCode`). HTTP: 400 validação, 401
 - `refetchOnWindowFocus: true` → celular e notebook se mantêm em dia.
 - Sem conexão: banner “Sem internet — nada será salvo até a conexão voltar” e botões de escrita desabilitados.
 
+### 3.9 Várias empresas (decisão 045)
+- **Um banco por empresa** e um central (`<banco principal>_admin`, schema em `db/platform/`). `DATABASE_URL` aponta para o
+  banco da primeira empresa; os outros nomes saem dele. O usuário do Postgres precisa de permissão `CREATEDB`.
+- `handler.ts` é a porta de entrada: descobre a empresa (cookie da sessão ou `?loja=`/endereço do site) e roda a rota
+  dentro de `runInCompany`. Nos services e repositories nada muda: o `db` importado já é o da empresa atual.
+- Sem empresa no contexto, `db` lança erro (falha fechada). Código fora de requisição (scripts, tarefas) precisa de
+  `runInCompany(empresa, …)`. **Nunca** guardar dado de loja em variável de módulo ou cache sem a chave da empresa.
+- `db/migrate.ts` cria o banco central se faltar e migra o central, a primeira empresa e todas as outras.
+  Schema das lojas: `bun run db:generate`; do central: `bun run --filter @estoque/api db:generate:admin`.
+- Painel: rotas em `/api/admin/*` (`modules/admin`, `modules/companies`), cookie próprio `adm` (`SameSite=Strict`, só em `/api/admin`).
+
 ## 4. Testes
 
 - **API (prioridade máxima)**: cada RN de `04-regras-de-negocio.md` tem pelo menos um teste com o ID no nome:
@@ -267,4 +278,6 @@ SMTP_PORT=587
 SMTP_USER=
 SMTP_PASS=
 SMTP_FROM="Loja <nao-responda@dominio>"
+FIRST_USER_NAME= / FIRST_USER_EMAIL= / FIRST_USER_PASSWORD=   # dona da primeira empresa (banco sem contas)
+ADMIN_NAME= / ADMIN_EMAIL= / ADMIN_PASSWORD=                  # primeiro administrador do painel /admin
 ```
