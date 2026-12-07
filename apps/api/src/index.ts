@@ -13,7 +13,7 @@ if (!env.isProduction) await runMigrations()
 
 // Contas vindas do deploy: a dona da primeira loja (FIRST_USER_*) e quem administra o sistema (ADMIN_*).
 const primary = await services.directory.primary()
-const firstUser = await runInCompany(primary, () => services.auth.ensureFirstUser(env.firstUser))
+const firstUser = primary && (await runInCompany(primary, () => services.auth.ensureFirstUser(env.firstUser)))
 if (firstUser) console.log(`Primeira conta criada: ${firstUser.email}`)
 const firstAdmin = await services.adminAuth.ensureFirst(env.firstAdmin)
 if (firstAdmin) console.log(`Administrador criado: ${firstAdmin.email}`)
@@ -30,5 +30,8 @@ const server = Bun.serve({
   fetch: createHandler(app, services),
 })
 app.server = server as typeof app.server // `clientInfo` usa para achar o IP sem proxy
+
+// domínios próprios à espera do DNS ou do certificado (RN-ADM-07)
+setInterval(() => services.domains.checkPending().catch(console.error), 5 * 60_000)
 
 console.log(`API rodando em http://localhost:${server.port}/api`)

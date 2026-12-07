@@ -1,3 +1,4 @@
+import { APP_NAME } from '@hyperstore/shared'
 import { db } from '../../db/client'
 import { companyContext, runInCompany } from '../../db/company-context'
 import type { Company } from '../../db/platform/schema'
@@ -160,7 +161,7 @@ export class AuthService {
       if (!user) return
       await this.mailer.send({
         to: user.email,
-        subject: 'Redefinir senha do sistema de estoque',
+        subject: `Redefinir sua senha do ${APP_NAME}`,
         text:
           `Olá, ${user.name}.\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n` +
           `${await this.passwordLink(user.id, RESET_TTL_MS)}\n\nSe você não pediu, ignore este e-mail.`,

@@ -6,7 +6,7 @@ import {
   RETURN_ITEM_STATUSES,
   RETURN_STATUSES,
   RETURN_TYPES,
-} from '@estoque/shared'
+} from '@hyperstore/shared'
 import { sql } from 'drizzle-orm'
 import { check, date, index, integer, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { users } from './auth'

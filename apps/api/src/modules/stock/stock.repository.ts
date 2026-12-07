@@ -1,4 +1,4 @@
-import type { StockMovementType } from '@estoque/shared'
+import type { StockMovementType } from '@hyperstore/shared'
 import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, or, sql } from 'drizzle-orm'
 import type { DbOrTx } from '../../db/client'
 import { products, stockMovements, users, variants } from '../../db/schema'

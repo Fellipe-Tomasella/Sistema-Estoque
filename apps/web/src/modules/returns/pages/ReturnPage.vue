@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ItemCondition, MoneyMethod } from '@estoque/shared'
+import type { ItemCondition, MoneyMethod } from '@hyperstore/shared'
 import { ArrowLeftRight, CircleAlert, Info, LoaderCircle, Minus, Plus, Trash2, Undo2 } from '@lucide/vue'
 import { watchDebounced } from '@vueuse/core'
 import { computed, reactive, ref } from 'vue'

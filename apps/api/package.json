@@ -1,5 +1,5 @@
 {
-  "name": "@estoque/api",
+  "name": "@hyperstore/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -20,7 +20,7 @@
     "check-integrity": "bun --env-file=../../.env src/scripts/check-integrity.ts"
   },
   "dependencies": {
-    "@estoque/shared": "workspace:*",
+    "@hyperstore/shared": "workspace:*",
     "@sinclair/typebox": "^0.34",
     "drizzle-orm": "^0.45.4",
     "elysia": "^1.4.30",

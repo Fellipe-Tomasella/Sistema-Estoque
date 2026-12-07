@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { APP_NAME } from '@hyperstore/shared'
 import { CircleCheck, Smartphone } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
@@ -9,7 +10,7 @@ import { useInstall } from '@/lib/pwa'
 const { canPrompt, installed, isIos, install } = useInstall()
 
 async function onInstall() {
-  if (await install()) toast.success('Instalado! Procure o ícone “Estoque” na tela inicial.')
+  if (await install()) toast.success(`Instalado! Procure o ícone “${APP_NAME}” na tela inicial.`)
 }
 </script>
 

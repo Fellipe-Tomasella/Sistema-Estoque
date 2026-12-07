@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { staticSite } from './static-site.plugin'
 
-const dir = mkdtempSync(join(tmpdir(), 'estoque-public-'))
+const dir = mkdtempSync(join(tmpdir(), 'hyperstore-public-'))
 mkdirSync(join(dir, 'assets'))
 writeFileSync(join(dir, 'index.html'), '<div id="app"></div>')
 writeFileSync(join(dir, 'assets', 'app-abc123.js'), 'console.log(1)')

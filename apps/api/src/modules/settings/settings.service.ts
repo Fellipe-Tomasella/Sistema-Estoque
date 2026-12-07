@@ -1,4 +1,4 @@
-import { isValidCnpj, isValidUf, onlyDigits } from '@estoque/shared'
+import { isValidCnpj, isValidUf, onlyDigits } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
 import type { StoreSettings } from '../../db/schema'
 import { businessDate, isValidTimeZone } from '../../shared/business-date'

@@ -36,6 +36,6 @@ export class ExportsService {
     }
     const today = await this.settings.businessDate()
     await this.audit.record({ entity: 'export', action: 'full_zip', userId })
-    return { fileName: `estoque-dados-${today}.zip`, zip: zipSync(files) }
+    return { fileName: `hyperstore-dados-${today}.zip`, zip: zipSync(files) }
   }
 }

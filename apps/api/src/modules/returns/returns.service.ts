@@ -1,4 +1,4 @@
-import type { ItemCondition } from '@estoque/shared'
+import type { ItemCondition } from '@hyperstore/shared'
 import { db } from '../../db/client'
 import { NotFoundError } from '../../shared/errors'
 import type { AuditService } from '../audit/audit.service'

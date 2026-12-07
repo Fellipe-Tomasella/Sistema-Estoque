@@ -2,10 +2,9 @@ import { services } from '../src/container'
 import { connectionOf, platformSql, primaryDatabase } from '../src/db/client'
 import { dropDatabase } from '../src/db/provision'
 
-const { sql } = connectionOf(primaryDatabase)
-
 /** Limpa todas as tabelas do schema public e reinicia as sequências. Usar em `beforeEach` dos testes que gravam no banco. */
 export async function resetDatabase(): Promise<void> {
+  const { sql } = connectionOf(primaryDatabase)
   const tables = await sql<{ name: string }[]>`
     select quote_ident(tablename) as name from pg_tables where schemaname = 'public'`
   if (tables.length > 0) {
@@ -21,6 +20,7 @@ export async function resetDatabase(): Promise<void> {
     { database: string }[]
   >`delete from companies where not is_primary returning database`
   for (const { database } of others) await dropDatabase(database)
-  await platformSql`update companies set site_slug = null, status = 'active', status_reason = null, notes = null`
+  await platformSql`update companies set site_slug = null, status = 'active', status_reason = null, notes = null,
+    domain = null, domain_hosts = '{}', domain_live = false`
   services.directory.refresh()
 }

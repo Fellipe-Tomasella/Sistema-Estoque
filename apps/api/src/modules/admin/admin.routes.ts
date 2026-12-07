@@ -9,6 +9,8 @@ import {
   AccessLinkBody,
   CompanyParams,
   CreateCompanyBody,
+  DeleteCompanyBody,
+  DomainBody,
   SupportBody,
   SuspendBody,
   UpdateCompanyBody,
@@ -77,6 +79,20 @@ const companies = new Elysia({ prefix: '/companies' })
   .post('/:id/reactivate', ({ params, services, admin }) => services.companies.reactivate(params.id, admin), {
     params: CompanyParams,
   })
+  .post(
+    '/:id/delete',
+    ({ params, body, services, admin }) => services.companies.delete(params.id, body.confirm, admin),
+    {
+      params: CompanyParams,
+      body: DeleteCompanyBody,
+    },
+  )
+  .get('/:id/domain', ({ params, services }) => services.domains.status(params.id), { params: CompanyParams })
+  .put('/:id/domain', ({ params, body, services, admin }) => services.domains.set(params.id, body.domain, admin), {
+    params: CompanyParams,
+    body: DomainBody,
+  })
+  .post('/:id/domain/check', ({ params, services }) => services.domains.check(params.id), { params: CompanyParams })
   .post(
     '/:id/access-link',
     ({ params, body, services, admin }) => services.companies.sendAccessLink(params.id, body.email, admin),

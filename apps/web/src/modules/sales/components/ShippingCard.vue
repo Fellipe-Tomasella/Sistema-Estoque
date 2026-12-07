@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ShippingStatus } from '@estoque/shared'
+import type { ShippingStatus } from '@hyperstore/shared'
 import { Copy, LoaderCircle, PackageCheck, Truck, Undo2 } from '@lucide/vue'
 import { useClipboard } from '@vueuse/core'
 import { ref, watch } from 'vue'

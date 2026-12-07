@@ -1,6 +1,7 @@
 import { Elysia } from 'elysia'
 import { adminRoutes } from './modules/admin/admin.routes'
 import { authRoutes } from './modules/auth/auth.routes'
+import { traefikRoutes } from './modules/companies/traefik.routes'
 import { customersRoutes } from './modules/customers/customers.routes'
 import { exportsRoutes } from './modules/exports/exports.routes'
 import { fiscalRoutes } from './modules/fiscal/fiscal.routes'
@@ -25,6 +26,7 @@ export function createApp() {
     .use(errorHandler)
     .use(originCheck)
     .use(healthRoutes)
+    .use(traefikRoutes)
     .use(authRoutes)
     .use(adminRoutes)
     .use(settingsRoutes)

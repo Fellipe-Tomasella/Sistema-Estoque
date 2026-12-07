@@ -1,5 +1,5 @@
 import { asc, desc, eq } from 'drizzle-orm'
-import type { RefundStatus } from '@estoque/shared'
+import type { RefundStatus } from '@hyperstore/shared'
 import type { DbOrTx } from '../../db/client'
 import { type Refund, refunds, sales } from '../../db/schema'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { compareSizes } from '@estoque/shared'
+import { compareSizes } from '@hyperstore/shared'
 import { computed } from 'vue'
 import { cn } from '@/lib/utils'
 import type { Variant } from '../types'

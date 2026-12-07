@@ -1,4 +1,4 @@
-import { stockStatus } from '@estoque/shared'
+import { stockStatus } from '@hyperstore/shared'
 import type { SettingsService } from '../settings/settings.service'
 import { formatSaleNumber } from '../sales/sale-view'
 import type { GroupBy, Period, ReportsRepository } from './reports.repository'

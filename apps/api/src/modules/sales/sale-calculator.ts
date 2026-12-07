@@ -1,5 +1,5 @@
 // Regras puras do carrinho: totais, desconto (RN-VEN-04), pagamentos e fiado (RN-PAG), avisos e bloqueios (RN-VEN-06).
-import { type DiscountKind, formatBRL, percentOf } from '@estoque/shared'
+import { type DiscountKind, formatBRL, percentOf } from '@hyperstore/shared'
 import type { DraftPayment } from '../../db/schema'
 
 export interface CartLine {

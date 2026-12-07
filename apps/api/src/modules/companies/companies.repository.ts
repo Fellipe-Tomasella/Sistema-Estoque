@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { and, asc, desc, eq, ne, sql } from 'drizzle-orm'
 import { connectionOf, type platformDb } from '../../db/client'
 import { adminLog, admins, companies, companyAccounts, type Company } from '../../db/platform/schema'
-import { storeSettings, storefrontSettings, users } from '../../db/schema'
+import { productImages, storeSettings, storefrontSettings, users } from '../../db/schema'
 import { isUniqueViolation } from '../../shared/sql'
 
 type PlatformDb = typeof platformDb
@@ -57,8 +57,8 @@ export class CompaniesRepository {
     })
   }
 
-  /** Só para desfazer uma criação que falhou no meio. */
-  undoInsert(companyId: string) {
+  /** Tira a empresa do banco central, com e-mails e histórico: exclusão (RN-ADM-08) ou criação que falhou no meio. */
+  remove(companyId: string) {
     return this.db.transaction(async (tx) => {
       await tx.delete(adminLog).where(eq(adminLog.companyId, companyId))
       await tx.delete(companyAccounts).where(eq(companyAccounts.companyId, companyId))
@@ -66,9 +66,21 @@ export class CompaniesRepository {
     })
   }
 
-  async update(id: string, changes: Partial<Pick<Company, 'name' | 'notes' | 'status' | 'statusReason' | 'siteSlug'>>) {
+  async update(
+    id: string,
+    changes: Partial<
+      Pick<Company, 'name' | 'notes' | 'status' | 'statusReason' | 'siteSlug' | 'domain' | 'domainHosts' | 'domainLive'>
+    >,
+  ) {
     const [company] = await this.db.update(companies).set(changes).where(eq(companies.id, id)).returning()
     return company
+  }
+
+  saveDomainCheck(id: string, domain: string, domainHosts: string[], domainLive: boolean) {
+    return this.db
+      .update(companies)
+      .set({ domainHosts, domainLive })
+      .where(and(eq(companies.id, id), eq(companies.domain, domain)))
   }
 
   async log(entry: typeof adminLog.$inferInsert) {
@@ -119,10 +131,25 @@ export class CompaniesRepository {
     }
   }
 
+  async photoIds(database: string) {
+    return (await connectionOf(database).db.select({ id: productImages.id }).from(productImages)).map((i) => i.id)
+  }
+
   // Preparação (migrate.ts)
 
-  /** A loja do DATABASE_URL vira a primeira empresa, com o nome que ela já tem nas configurações. */
-  async ensurePrimary(database: string) {
+  /**
+   * A loja do DATABASE_URL vira a primeira empresa, com o nome que ela já tem nas configurações. Sem conta, só se
+   * `evenEmpty`; excluída pelo painel (RN-ADM-08), não volta na próxima subida.
+   */
+  async ensurePrimary(database: string, evenEmpty: boolean) {
+    const [removed] = await this.db
+      .select({ id: adminLog.id })
+      .from(adminLog)
+      .where(and(eq(adminLog.action, 'delete'), sql`${adminLog.details}->>'primary' = 'true'`))
+      .limit(1)
+    if (removed) return
+    const [user] = await connectionOf(database).db.select({ id: users.id }).from(users).limit(1)
+    if (!user && !evenEmpty) return
     const [store] = await connectionOf(database).db.select({ name: storeSettings.storeName }).from(storeSettings)
     await this.db
       .insert(companies)

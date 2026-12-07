@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MoneyMethod, SalePaymentStatus, SaleStatus, ShippingStatus } from '@estoque/shared'
+import type { MoneyMethod, SalePaymentStatus, SaleStatus, ShippingStatus } from '@hyperstore/shared'
 import { ChevronLeft, ChevronRight, Plus, Receipt } from '@lucide/vue'
 import { refDebounced } from '@vueuse/core'
 import { useRouteQuery } from '@vueuse/router'

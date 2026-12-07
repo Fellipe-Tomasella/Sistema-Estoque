@@ -1,4 +1,4 @@
-import { ADJUSTMENT_REASONS, IMPORT_STATUSES, STOCK_MOVEMENT_TYPES, STOCK_REF_TYPES } from '@estoque/shared'
+import { ADJUSTMENT_REASONS, IMPORT_STATUSES, STOCK_MOVEMENT_TYPES, STOCK_REF_TYPES } from '@hyperstore/shared'
 import { sql } from 'drizzle-orm'
 import {
   check,

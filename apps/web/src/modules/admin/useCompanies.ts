@@ -31,6 +31,7 @@ export function useCompany(id: string) {
       mutationFn: (reason: string) => unwrap(company.suspend.post({ reason: reason || null })),
       onSuccess: refresh,
     }),
+    remove: useMutation({ mutationFn: (confirm: string) => unwrap(company.delete.post({ confirm })) }),
     reactivate: useMutation({ mutationFn: () => unwrap(company.reactivate.post()), onSuccess: refresh }),
     accessLink: useMutation({
       mutationFn: (email: string) => unwrap(company['access-link'].post({ email })),
@@ -41,5 +42,23 @@ export function useCompany(id: string) {
       // página inteira: nada da loja aberta antes neste navegador fica em memória
       onSuccess: () => window.location.assign('/'),
     }),
+  }
+}
+
+const loadDomain = (id: string) => unwrap(client.admin.companies({ id }).domain.get())
+export type DomainStatus = Awaited<ReturnType<typeof loadDomain>>
+
+/** Domínio próprio do site (RN-ADM-07). */
+export function useCompanyDomain(id: string) {
+  const key = ['admin', 'domain', id]
+  const domain = client.admin.companies({ id }).domain
+  const onSuccess = (status: DomainStatus) => {
+    queryClient.setQueryData(key, status)
+    refresh()
+  }
+  return {
+    query: useQuery({ queryKey: key, queryFn: () => loadDomain(id) }),
+    save: useMutation({ mutationFn: (value: string | null) => unwrap(domain.put({ domain: value })), onSuccess }),
+    check: useMutation({ mutationFn: () => unwrap(domain.check.post()), onSuccess }),
   }
 }

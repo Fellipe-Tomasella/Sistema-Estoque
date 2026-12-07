@@ -1,10 +1,12 @@
-import { normalizeWhatsapp, storeSlugProblem } from '@estoque/shared'
+import { normalizeWhatsapp, storeSlugProblem } from '@hyperstore/shared'
 import { db } from '../../db/client'
+import { requireCompany } from '../../db/company-context'
 import type { StorefrontSettings } from '../../db/schema'
 import { ValidationError } from '../../shared/errors'
 import { mediaUrl } from '../../shared/media-storage'
 import type { AuditService } from '../audit/audit.service'
 import type { CompanyDirectory } from '../companies/company-directory'
+import { siteUrlOf } from '../companies/domains.service'
 import type { SettingsService } from '../settings/settings.service'
 import type { CatalogEntry, StorefrontRepository, StorefrontSettingsUpdate } from './storefront.repository'
 import type { UpdateStorefrontInput } from './storefront.schemas'
@@ -67,6 +69,11 @@ export class StorefrontService {
 
   getSettings(): Promise<StorefrontSettings> {
     return this.repo.getSettings()
+  }
+
+  /** Endereço divulgado do site: o domínio próprio, quando no ar (RN-ADM-07). */
+  siteUrl() {
+    return siteUrlOf(requireCompany())
   }
 
   async updateSettings(input: UpdateStorefrontInput, userId: string): Promise<StorefrontSettings> {

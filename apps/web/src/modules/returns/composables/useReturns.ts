@@ -1,4 +1,4 @@
-import type { RefundStatus } from '@estoque/shared'
+import type { RefundStatus } from '@hyperstore/shared'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 import { client, unwrap } from '@/lib/api'

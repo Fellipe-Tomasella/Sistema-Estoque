@@ -19,6 +19,15 @@ export const companies = pgTable(
     notes: text(),
     /** Endereço do site (`/<slug>`): único entre as empresas. Cópia de `storefront_settings.slug`. */
     siteSlug: text().unique(),
+    /** Domínio próprio do site, sem `www.` (RN-ADM-07). */
+    domain: text().unique(),
+    /** Endereços do domínio que já apontam para o servidor: vão para o Traefik. */
+    domainHosts: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Respondeu com HTTPS na última conferência: passa a ser o endereço divulgado. */
+    domainLive: boolean().notNull().default(false),
     /** A loja que já existia antes de haver várias empresas (banco do DATABASE_URL). */
     isPrimary: boolean().notNull().default(false),
     createdAt: createdAt(),

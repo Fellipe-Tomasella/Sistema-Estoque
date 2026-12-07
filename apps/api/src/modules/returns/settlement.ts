@@ -1,5 +1,5 @@
 // Valor das peças que voltam e para onde ele vai (RN-CAN-05, RN-DEV-02/04). Regras puras.
-import { proportionalValue } from '@estoque/shared'
+import { proportionalValue } from '@hyperstore/shared'
 import type { SaleItem } from '../../db/schema'
 
 export interface ReturningItem {

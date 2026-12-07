@@ -1,4 +1,4 @@
-import { ITEM_CONDITIONS, MONEY_METHODS, REFUND_STATUSES } from '@estoque/shared'
+import { ITEM_CONDITIONS, MONEY_METHODS, REFUND_STATUSES } from '@hyperstore/shared'
 import { t } from 'elysia'
 import { OneOf } from '../../shared/schemas'
 import { DraftPaymentBody } from '../sales/sales.schemas'

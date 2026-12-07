@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { APP_NAME } from '@hyperstore/shared'
 import { Building2, KeyRound, LogOut } from '@lucide/vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -24,7 +25,7 @@ async function logout() {
     <header class="sticky top-0 z-30 bg-zinc-900 text-zinc-50">
       <div class="mx-auto flex h-14 max-w-6xl items-center gap-1 px-4 md:px-6">
         <RouterLink to="/admin" class="flex min-w-0 items-center gap-2 font-semibold">
-          <Building2 class="size-5 shrink-0" /> <span class="truncate">Administração</span>
+          <Building2 class="size-5 shrink-0" /> <span class="truncate">{{ APP_NAME }} · Administração</span>
         </RouterLink>
         <span class="mr-2 ml-auto hidden truncate text-sm text-zinc-400 sm:block">{{ store.admin?.email }}</span>
         <Button

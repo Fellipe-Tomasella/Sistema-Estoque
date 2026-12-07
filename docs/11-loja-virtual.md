@@ -15,12 +15,12 @@ edita: quais páginas existem, o que aparece em cada uma e quais produtos entram
 O sistema é de **uma loja só** (uma dona por instalação), então o site também é um só.
 
 - **Decidido (decisão 039):** o site fica no **mesmo endereço do sistema, num caminho com o nome da loja**:
-  `estoque.hyperdynamis.com/<nome-da-loja>` (ex.: `estoque.hyperdynamis.com/bella-modas`). Sem DNS nem Traefik novos.
+  `hyperstore.hyperdynamis.com/<nome-da-loja>` (ex.: `hyperstore.hyperdynamis.com/bella-modas`). Sem DNS nem Traefik novos.
 - A dona escolhe o nome do caminho em Configurações → Loja virtual (letras minúsculas, números e hífen). O sistema
   recusa nomes que já são telas do painel (`vender`, `vendas`, `produtos`, `api`, `assets`…).
 - A API gera as páginas da loja no servidor para `/<nome-da-loja>` e `/<nome-da-loja>/...` antes do painel (SPA),
   que continua com o resto.
-- **Depois:** subdomínio ou domínio próprio da marca, se a cliente quiser — só mais um `Host` no Traefik.
+- **Domínio próprio** (ex.: `sualoja.com.br`): cadastrado no painel `/admin`, com HTTPS automático (RN-ADM-07, decisão 047). O caminho acima continua valendo.
 
 ## 2.1 Fotos dos produtos (painel e site)
 
@@ -69,7 +69,7 @@ Pedido do dev: as fotos servem **para o catálogo interno e para o site**, não 
 - **Mesma imagem e mesmo banco.** Páginas públicas geradas no servidor (HTML pronto: abre rápido, aparece no Google e
   mostra a prévia com foto quando o link é compartilhado no WhatsApp). O editor fica no painel em Vue.
 - **Fotos:** upload no painel, redimensionadas no servidor (miniatura e tamanho grande), guardadas em volume próprio
-  (`estoque_media`) e incluídas no backup. A v1 tinha deixado foto de fora (decisões 031 e “Depois da v1”).
+  (`hyperstore_media`) e incluídas no backup. A v1 tinha deixado foto de fora (decisões 031 e “Depois da v1”).
 - **Rotas públicas** sem login, com limite de envio de pedidos por IP e proteção contra robôs (campo isca + tempo).
 - **Novas tabelas** (rascunho): `storefront_settings`, `storefront_pages` (com blocos em JSON, versão rascunho e
   publicada), `product_images`, `product_public` (descrição e visibilidade), `web_orders` + `web_order_items`,
@@ -80,14 +80,14 @@ Pedido do dev: as fotos servem **para o catálogo interno e para o site**, não 
 
 | Assunto | Decisão |
 | --- | --- |
-| Endereço | `estoque.hyperdynamis.com/<nome-da-loja>` (ver §2). Domínio próprio fica para depois. |
+| Endereço | `hyperstore.hyperdynamis.com/<nome-da-loja>` (ver §2). Domínio próprio: RN-ADM-07. |
 | Fotos | Até **5 fotos por produto** (quantidade varia por produto). |
 | Entrega / pedido | Sem frete no site. A cliente deixa o **interesse** (carrinho + poucos dados: nome, WhatsApp, e-mail, cidade e observação) ou chama no WhatsApp; o sistema avisa a vendedora. Formulário curto. |
 | Preço | Por produto, a dona define o **preço do site**, que pode ser **diferente** do preço do PDV (ex.: promoção só no site). Vazio = usa o preço do PDV. Ela também pode esconder o preço (“consulte”). O preço do site não muda a venda: ao “virar venda”, o PDV usa o preço do site como preço do item. |
 | Fiado | Não aparece no site. A mensagem final diz só que “a vendedora vai entrar em contato”. Forma de pagamento se combina depois. |
 | Aviso de pedido | **E-mail para a vendedora + aviso no sistema.** WhatsApp automático não (sem API oficial); só o link `wa.me` para a cliente. |
 | E-mail de envio | Gmail `hyperdynamis@gmail.com` com **senha de app** (SMTP `smtp.gmail.com:587`, STARTTLS). A senha fica só no `.env` e na stack local (fora do git). Limite ~500 e-mails/dia; no começo pode cair em Spam/Promoções. Para caixa de entrada garantida, trocar depois por domínio com SPF/DKIM (Resend/Brevo). |
-| Nome da loja | **Jooliv Lingeries** → caminho `estoque.hyperdynamis.com/jooliv-lingeries`. |
+| Nome da loja | **Jooliv Lingeries** → caminho `hyperstore.hyperdynamis.com/jooliv-lingeries`. |
 | Confirmação para a cliente | Se ela informar o e-mail, recebe “recebemos seu pedido” com o resumo (pode cair em Spam pelo Gmail). |
 | Quem recebe | E-mail de avisos configurável em Configurações → Loja virtual; por enquanto o do dev (`fellipetomasella@gmail.com`), depois o da vendedora. |
 

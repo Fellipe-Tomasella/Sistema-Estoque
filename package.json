@@ -1,5 +1,5 @@
 {
-  "name": "sistema-estoque",
+  "name": "hyperstore",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -7,18 +7,18 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun run --filter @estoque/api --filter @estoque/web dev",
+    "dev": "bun run --filter @hyperstore/api --filter @hyperstore/web dev",
     "db:up": "docker compose -f docker-compose.dev.yml up -d",
     "db:down": "docker compose -f docker-compose.dev.yml down",
-    "db:generate": "bun run --filter @estoque/api db:generate",
-    "db:migrate": "bun run --filter @estoque/api db:migrate",
-    "db:seed": "bun run --filter @estoque/api db:seed",
-    "test": "bun test --cwd packages/shared && bun run --filter @estoque/api test",
+    "db:generate": "bun run --filter @hyperstore/api db:generate",
+    "db:migrate": "bun run --filter @hyperstore/api db:migrate",
+    "db:seed": "bun run --filter @hyperstore/api db:seed",
+    "test": "bun test --cwd packages/shared && bun run --filter @hyperstore/api test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "typecheck": "tsc -p packages/shared --noEmit && tsc -p apps/api --noEmit && bun run --filter @estoque/web typecheck",
-    "build": "bun run --filter @estoque/web build",
-    "test:e2e": "bun run --filter @estoque/web test:e2e"
+    "typecheck": "tsc -p packages/shared --noEmit && tsc -p apps/api --noEmit && bun run --filter @hyperstore/web typecheck",
+    "build": "bun run --filter @hyperstore/web build",
+    "test:e2e": "bun run --filter @hyperstore/web test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

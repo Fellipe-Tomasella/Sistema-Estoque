@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FISCAL_DOC_TYPES, type FiscalDocType } from '@estoque/shared'
+import { FISCAL_DOC_TYPES, type FiscalDocType } from '@hyperstore/shared'
 import { LoaderCircle } from '@lucide/vue'
 import { reactive, watch } from 'vue'
 import { toast } from 'vue-sonner'

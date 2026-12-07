@@ -1,4 +1,4 @@
-import { formatBRL } from '@estoque/shared'
+import { formatBRL } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
 import type { Receivable, Sale, SaleItem } from '../../db/schema'
 import { BusinessRuleError, ValidationError } from '../../shared/errors'

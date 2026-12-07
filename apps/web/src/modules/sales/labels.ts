@@ -1,4 +1,4 @@
-import type { FiscalRequirement, SalePaymentStatus, SaleStatus, ShippingStatus } from '@estoque/shared'
+import type { FiscalRequirement, SalePaymentStatus, SaleStatus, ShippingStatus } from '@hyperstore/shared'
 
 type Tone = 'critical' | 'warning' | 'success' | 'neutral' | 'info'
 type Labels<K extends string> = Record<K, { label: string; tone: Tone }>

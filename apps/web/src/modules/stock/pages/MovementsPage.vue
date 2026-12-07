@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StockMovementType } from '@estoque/shared'
+import type { StockMovementType } from '@hyperstore/shared'
 import { ChevronLeft, ChevronRight, X } from '@lucide/vue'
 import { useRouteQuery } from '@vueuse/router'
 import { computed, watch } from 'vue'

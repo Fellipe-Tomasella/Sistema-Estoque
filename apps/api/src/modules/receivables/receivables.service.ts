@@ -1,4 +1,4 @@
-import { isOverdue } from '@estoque/shared'
+import { isOverdue } from '@hyperstore/shared'
 import type { DbOrTx } from '../../db/client'
 import type { Receivable } from '../../db/schema'
 import { BusinessRuleError, NotFoundError } from '../../shared/errors'

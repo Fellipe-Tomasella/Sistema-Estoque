@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { isValidEan13 } from '@estoque/shared'
+import { isValidEan13 } from '@hyperstore/shared'
 import { Printer } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useLocalStorage } from '@vueuse/core'

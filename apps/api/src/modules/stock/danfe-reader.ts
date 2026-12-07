@@ -1,4 +1,4 @@
-import { onlyDigits } from '@estoque/shared'
+import { onlyDigits } from '@hyperstore/shared'
 import { ValidationError } from '../../shared/errors'
 import type { NfeDocument, NfeItem } from './nfe-reader'
 

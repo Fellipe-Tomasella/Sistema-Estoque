@@ -1,4 +1,4 @@
-import { type AdjustmentReason, ErrorCode, type StockMovementType, type StockRefType } from '@estoque/shared'
+import { type AdjustmentReason, ErrorCode, type StockMovementType, type StockRefType } from '@hyperstore/shared'
 import type { DbOrTx } from '../../db/client'
 import type { StockMovement } from '../../db/schema'
 import { BusinessRuleError, NotFoundError } from '../../shared/errors'

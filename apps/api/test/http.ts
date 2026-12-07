@@ -2,7 +2,7 @@ import { createApp } from '../src/app'
 import { services } from '../src/container'
 import { createHandler } from '../src/handler'
 
-const handle = createHandler(createApp(), services)
+export const handle = createHandler(createApp(), services)
 
 interface RequestOptions {
   body?: unknown

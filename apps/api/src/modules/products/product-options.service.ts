@@ -1,4 +1,4 @@
-import { normalizeSize, sizeSort } from '@estoque/shared'
+import { normalizeSize, sizeSort } from '@hyperstore/shared'
 import { db } from '../../db/client'
 import { BusinessRuleError, ConflictError, ValidationError } from '../../shared/errors'
 import type { AuditService } from '../audit/audit.service'

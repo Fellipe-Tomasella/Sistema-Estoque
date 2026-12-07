@@ -187,7 +187,7 @@ export const PRODUCT_SCRIPT = `(() => {
     const photo = visibleThumbs()[0]
     window.bag.add({
       variantId: chosen.variantId, name: data.name, color, size: chosen.size, priceCents: data.priceCents,
-      image: (photo && photo.dataset.thumb) || data.image, url: data.url,
+      image: (photo && photo.dataset.thumb) || data.image, url: data.path,
     }, qty)
   }
   if (add) add.addEventListener('click', addToBag)

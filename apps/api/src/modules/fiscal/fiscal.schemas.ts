@@ -1,4 +1,4 @@
-import { FISCAL_DOC_TYPES } from '@estoque/shared'
+import { FISCAL_DOC_TYPES } from '@hyperstore/shared'
 import { t } from 'elysia'
 import { OneOf } from '../../shared/schemas'
 

@@ -11,7 +11,7 @@ import {
   RECORD_STATUSES,
   SALE_STATUSES,
   SHIPPING_STATUSES,
-} from '@estoque/shared'
+} from '@hyperstore/shared'
 import { type SQL, sql } from 'drizzle-orm'
 import {
   boolean,

@@ -1,4 +1,4 @@
-import { ErrorCode } from '@estoque/shared'
+import { ErrorCode } from '@hyperstore/shared'
 
 /** Erro de aplicação: vira `{ error: { code, message, details } }` com o status HTTP correspondente. */
 export class AppError extends Error {

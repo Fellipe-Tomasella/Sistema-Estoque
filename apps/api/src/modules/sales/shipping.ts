@@ -1,4 +1,4 @@
-import { isValidUf } from '@estoque/shared'
+import { isValidUf } from '@hyperstore/shared'
 import type { Address } from '../../db/schema'
 import { ValidationError } from '../../shared/errors'
 

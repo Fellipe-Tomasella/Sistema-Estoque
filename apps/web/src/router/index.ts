@@ -1,3 +1,4 @@
+import { APP_NAME } from '@hyperstore/shared'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAdminStore } from '@/stores/admin.store'
 import { useAuthStore } from '@/stores/auth.store'
@@ -277,5 +278,5 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · Estoque` : 'Estoque'
+  document.title = to.meta.title ? `${to.meta.title} · ${APP_NAME}` : APP_NAME
 })

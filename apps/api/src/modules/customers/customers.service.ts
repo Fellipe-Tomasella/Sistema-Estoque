@@ -1,4 +1,4 @@
-import { type DocumentType, isValidCnpj, isValidCpf, isValidUf, onlyDigits } from '@estoque/shared'
+import { type DocumentType, isValidCnpj, isValidCpf, isValidUf, onlyDigits } from '@hyperstore/shared'
 import type { DbOrTx } from '../../db/client'
 import type { Address, Customer } from '../../db/schema'
 import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors'

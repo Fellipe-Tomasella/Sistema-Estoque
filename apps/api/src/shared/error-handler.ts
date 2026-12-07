@@ -1,4 +1,4 @@
-import { ErrorCode } from '@estoque/shared'
+import { ErrorCode } from '@hyperstore/shared'
 import { Elysia } from 'elysia'
 import { AppError } from './errors'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { slugify, storeSlugProblem } from '@estoque/shared'
+import { slugify, storeSlugProblem } from '@hyperstore/shared'
 import { ExternalLink, Globe, LoaderCircle } from '@lucide/vue'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { computed, reactive, watch } from 'vue'
@@ -67,7 +67,19 @@ watch(
 
 const origin = window.location.origin
 const slugProblem = computed(() => (form.slug ? storeSlugProblem(form.slug) : null))
-const siteUrl = computed(() => (data.value?.slug ? `${origin}/${data.value.slug}` : null))
+// domínio próprio, quando a loja tem um no ar; a pré-visualização (site desligado) só existe no endereço do sistema
+const { data: address } = useQuery({
+  queryKey: [...KEY, 'address'],
+  queryFn: () => unwrap(client.storefront.address.get()),
+})
+const ownDomain = computed(() => {
+  const url = address.value?.siteUrl
+  return url && new URL(url).pathname === '/' ? url : null
+})
+const siteUrl = computed(() => {
+  if (!data.value?.slug) return null
+  return data.value.enabled && ownDomain.value ? ownDomain.value : `${origin}/${data.value.slug}`
+})
 
 function suggestSlug() {
   form.slug = slugify(form.title || store.value?.storeName || '')
@@ -131,6 +143,9 @@ async function submit() {
         <p v-else class="text-xs break-all text-muted-foreground">
           {{ origin }}/<strong class="text-foreground">{{ form.slug || 'nome-da-loja' }}</strong> · letras minúsculas,
           números e hífen. Mudar o endereço quebra links já enviados.
+        </p>
+        <p v-if="ownDomain" class="text-xs break-all">
+          Domínio próprio no ar: <strong>{{ ownDomain.replace('https://', '') }}</strong>
         </p>
       </div>
 

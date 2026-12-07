@@ -1,4 +1,4 @@
-import { matchKey, normalizeBarcode, parseItemDescription } from '@estoque/shared'
+import { matchKey, normalizeBarcode, parseItemDescription } from '@hyperstore/shared'
 import { db } from '../../db/client'
 import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors'
 import { isUniqueViolation } from '../../shared/sql'

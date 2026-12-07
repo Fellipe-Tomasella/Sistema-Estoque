@@ -1,4 +1,4 @@
-import { formatBRL, type ItemCondition } from '@estoque/shared'
+import { formatBRL, type ItemCondition } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
 import type { Receivable, Sale, SaleItem } from '../../db/schema'
 import { BusinessRuleError, NotFoundError, ValidationError } from '../../shared/errors'

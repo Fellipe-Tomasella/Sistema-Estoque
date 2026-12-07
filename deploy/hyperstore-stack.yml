@@ -1,27 +1,24 @@
-version: "3.7"
+version: '3.7'
 
-# Sistema de Estoque no Portainer (Docker Swarm + Traefik). Passo a passo: deploy/LEIA.md.
+# HyperStore no Portainer (Docker Swarm + Traefik). Passo a passo: deploy/LEIA.md.
 #
 # MODELO: troque todos os TROQUE_* antes de colar no Portainer. A cópia preenchida tem senhas e NÃO vai para o git.
 #   - A senha do banco aparece 3 vezes (DATABASE_URL, POSTGRES_PASSWORD e PGPASSWORD do backup) e não muda depois
 #     do primeiro deploy: o Postgres grava a senha na primeira subida.
 #   - SESSION_SECRET: texto aleatório longo (ex.: `openssl rand -hex 32`). Trocar depois desconecta todo mundo.
-#   - FIRST_USER_*: conta da dona, criada sozinha na primeira subida (só com o banco vazio).
 #   - ADMIN_*: a sua conta do painel de administração (criar empresas, suspender, dar suporte).
+#     O sistema começa sem nenhuma empresa: crie a primeira em https://DOMINIO/admin.
 
 services:
-  estoque-app:
-    image: ghcr.io/fellipe-tomasella/sistema-estoque:latest
+  hyperstore-app:
+    image: ghcr.io/fellipe-tomasella/hyperstore:latest
 
     environment:
-      - DATABASE_URL=postgres://estoque:TROQUE_SENHA_DO_BANCO@estoque-db:5432/estoque
+      - DATABASE_URL=postgres://hyperstore:TROQUE_SENHA_DO_BANCO@hyperstore-db:5432/hyperstore
       - APP_ORIGIN=https://TROQUE_DOMINIO
+      # IP público da VPS: para onde o domínio próprio das lojas aponta (deploy/LEIA.md → Domínio próprio das lojas)
+      - SERVER_IP=TROQUE_IP_DA_VPS
       - SESSION_SECRET=TROQUE_SEGREDO_LONGO_ALEATORIO
-      # conta da dona: criada sozinha na primeira subida, só com o banco vazio (senha mínima de 8 caracteres).
-      # Depois de entrar, troque a senha em Configurações → Acesso; mudar estas linhas depois não tem efeito.
-      - FIRST_USER_NAME=TROQUE_NOME_DA_DONA
-      - FIRST_USER_EMAIL=TROQUE_EMAIL_DA_DONA
-      - FIRST_USER_PASSWORD=TROQUE_SENHA_PROVISORIA
       # sua conta do painel de administração (https://DOMINIO/admin): criada sozinha quando ainda não existe nenhuma
       # (senha mínima de 12 caracteres). Depois de entrar, troque a senha na chave do topo da tela.
       - ADMIN_NAME=TROQUE_SEU_NOME
@@ -40,11 +37,11 @@ services:
 
     # fotos dos produtos (miniatura e tamanho grande em WebP)
     volumes:
-      - estoque_media:/app/media
+      - hyperstore_media:/app/media
 
     networks:
       - HDSwarmNet
-      - estoque-interna
+      - hyperstore-interna
 
     deploy:
       replicas: 1
@@ -52,32 +49,32 @@ services:
         condition: any
         delay: 5s
       labels:
-        - "traefik.enable=true"
-        - "traefik.http.routers.estoque.rule=Host(`TROQUE_DOMINIO`)"
-        - "traefik.http.routers.estoque.entrypoints=websecure"
-        - "traefik.http.routers.estoque.tls=true"
-        - "traefik.http.routers.estoque.tls.certresolver=letsencryptresolver"
-        - "traefik.http.routers.estoque.service=estoque"
+        - 'traefik.enable=true'
+        - 'traefik.http.routers.hyperstore.rule=Host(`TROQUE_DOMINIO`)'
+        - 'traefik.http.routers.hyperstore.entrypoints=websecure'
+        - 'traefik.http.routers.hyperstore.tls=true'
+        - 'traefik.http.routers.hyperstore.tls.certresolver=letsencryptresolver'
+        - 'traefik.http.routers.hyperstore.service=hyperstore'
         # porta da API (que também serve as telas)
-        - "traefik.http.services.estoque.loadbalancer.server.port=3000"
-        - "traefik.docker.network=HDSwarmNet"
+        - 'traefik.http.services.hyperstore.loadbalancer.server.port=3000'
+        - 'traefik.docker.network=HDSwarmNet'
 
-  estoque-db:
+  hyperstore-db:
     image: postgres:18-alpine
 
     environment:
-      - POSTGRES_USER=estoque
+      - POSTGRES_USER=hyperstore
       - POSTGRES_PASSWORD=TROQUE_SENHA_DO_BANCO
-      - POSTGRES_DB=estoque
+      - POSTGRES_DB=hyperstore
 
     # produtos, estoque, clientes, vendas e fiado ficam aqui
     # (Postgres 18: o volume vai em /var/lib/postgresql, não mais em .../data)
     volumes:
-      - estoque_db:/var/lib/postgresql
+      - hyperstore_db:/var/lib/postgresql
 
     # só a rede interna da stack: o banco não aparece para os outros serviços da VPS
     networks:
-      - estoque-interna
+      - hyperstore-interna
 
     deploy:
       replicas: 1
@@ -85,24 +82,24 @@ services:
         condition: any
         delay: 5s
 
-  # Backup diário de todas as empresas (um pg_dump -Fc por banco) às BACKUP_HOUR no fuso TZ, guardando KEEP_DAYS dias no volume estoque_backups.
+  # Backup diário de todas as empresas (um pg_dump -Fc por banco) às BACKUP_HOUR no fuso TZ, guardando KEEP_DAYS dias no volume hyperstore_backups.
   # As fotos são copiadas para /backups/media (só as novas: cada foto tem nome único e nunca muda).
-  # Backup na hora: console do container estoque_estoque-backup → `sh /tmp/backup-agora.sh`.
-  estoque-backup:
+  # Backup na hora: console do container hyperstore_hyperstore-backup → `sh /tmp/backup-agora.sh`.
+  hyperstore-backup:
     image: postgres:18-alpine
 
     environment:
-      - PGHOST=estoque-db
-      - PGUSER=estoque
+      - PGHOST=hyperstore-db
+      - PGUSER=hyperstore
       - PGPASSWORD=TROQUE_SENHA_DO_BANCO
-      - PGDATABASE=estoque
+      - PGDATABASE=hyperstore
       - KEEP_DAYS=14
       - BACKUP_HOUR=3
       - TZ=America/Sao_Paulo
 
     volumes:
-      - estoque_backups:/backups
-      - estoque_media:/media:ro
+      - hyperstore_backups:/backups
+      - hyperstore_media:/media:ro
 
     # Mesmo roteiro de docker/backup.sh, embutido aqui porque o Portainer não tem a pasta do repositório.
     # ($$ = $ para o compose)
@@ -140,7 +137,7 @@ services:
         done
 
     networks:
-      - estoque-interna
+      - hyperstore-interna
 
     deploy:
       replicas: 1
@@ -149,11 +146,11 @@ services:
         delay: 30s
 
 volumes:
-  estoque_db:
+  hyperstore_db:
     driver: local
-  estoque_backups:
+  hyperstore_backups:
     driver: local
-  estoque_media:
+  hyperstore_media:
     driver: local
 
 networks:
@@ -161,6 +158,6 @@ networks:
     external: true
     name: HDSwarmNet
 
-  estoque-interna:
+  hyperstore-interna:
     driver: overlay
     internal: true

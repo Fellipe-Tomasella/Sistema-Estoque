@@ -1,3 +1,4 @@
+export * from './brand'
 export * from './brazil'
 export * from './enums'
 export * from './money'

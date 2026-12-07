@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MoneyMethod } from '@estoque/shared'
+import type { MoneyMethod } from '@hyperstore/shared'
 import { Banknote, CalendarClock, CreditCard, NotebookPen, QrCode, Trash2, Wallet } from '@lucide/vue'
 import MoneyInput from '@/components/common/MoneyInput.vue'
 import MoneyText from '@/components/common/MoneyText.vue'

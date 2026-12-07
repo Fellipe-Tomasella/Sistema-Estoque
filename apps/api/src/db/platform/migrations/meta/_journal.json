@@ -8,6 +8,13 @@
       "when": 1796644231544,
       "tag": "0000_companies",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796650992033,
+      "tag": "0001_domains",
+      "breakpoints": true
     }
   ]
 }

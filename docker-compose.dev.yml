@@ -3,16 +3,16 @@ services:
   db:
     image: postgres:18-alpine
     environment:
-      POSTGRES_USER: estoque
-      POSTGRES_PASSWORD: estoque
-      POSTGRES_DB: estoque
+      POSTGRES_USER: hyperstore
+      POSTGRES_PASSWORD: hyperstore
+      POSTGRES_DB: hyperstore
     ports: ['5432:5432']
     volumes:
-      - pgdata-dev:/var/lib/postgresql
+      - hyperstore-dev:/var/lib/postgresql
       - ./docker/dev-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U estoque -d estoque']
+      test: ['CMD-SHELL', 'pg_isready -U hyperstore -d hyperstore']
       interval: 5s
       retries: 10
 volumes:
-  pgdata-dev: {}
+  hyperstore-dev: {}

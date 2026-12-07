@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { APP_NAME } from '@hyperstore/shared'
 import { Building2, LoaderCircle } from '@lucide/vue'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -34,7 +35,7 @@ async function submit() {
 <template>
   <main class="flex min-h-svh flex-col items-center justify-center bg-zinc-900 px-4 py-10">
     <p class="mb-6 flex items-center gap-2 text-lg font-semibold text-zinc-50">
-      <Building2 class="size-5" /> Administração do sistema
+      <Building2 class="size-5" /> {{ APP_NAME }} · Administração
     </p>
     <form class="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6" @submit.prevent="submit">
       <div class="space-y-2">

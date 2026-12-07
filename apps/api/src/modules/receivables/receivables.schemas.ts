@@ -1,4 +1,4 @@
-import { CARD_TYPES, MONEY_METHODS } from '@estoque/shared'
+import { CARD_TYPES, MONEY_METHODS } from '@hyperstore/shared'
 import { t } from 'elysia'
 import { OneOf } from '../../shared/schemas'
 

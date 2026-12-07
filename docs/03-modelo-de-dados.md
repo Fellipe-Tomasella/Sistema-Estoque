@@ -318,7 +318,7 @@ Convenções: `id uuid PK` (v7), `created_at timestamptz default now()`, `update
 
 As tabelas acima existem em **cada** banco de empresa. O central não tem dado de loja:
 
-- **companies** — `key` (12 hex), `name`, `database`, `status` (`active`/`suspended`), `status_reason`, `notes`, `site_slug` (unique), `is_primary`.
+- **companies** — `key` (12 hex), `name`, `database`, `status` (`active`/`suspended`), `status_reason`, `notes`, `site_slug` (unique), `domain` (unique, sem `www.`), `domain_hosts` (endereços já apontados para o servidor), `domain_live` (abriu com HTTPS), `is_primary`.
 - **company_accounts** — `email` (PK) → `company_id`: de qual empresa é cada e-mail. A senha fica no banco da empresa.
 - **admins**, **admin_sessions** — quem administra o sistema.
 - **admin_log** — o que foi feito no painel (`create`, `update`, `suspend`, `reactivate`, `access_link`, `support`). Só INSERT.

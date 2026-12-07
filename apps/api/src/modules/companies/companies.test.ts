@@ -3,8 +3,10 @@ import { resetDatabase } from '../../../test/db'
 import { createProduct, DEFAULT_PASSWORD, loggedIn } from '../../../test/factories'
 import { request } from '../../../test/http'
 import { services } from '../../container'
-import { connectionOf, db, platformSql } from '../../db/client'
+import { connectionOf, db, platformDb, platformSql } from '../../db/client'
 import { runInCompany } from '../../db/company-context'
+import { runMigrations } from '../../db/migrate'
+import { companies } from '../../db/platform/schema'
 import { auditLog, passwordResets, sessions } from '../../db/schema'
 import { hashToken } from '../../shared/tokens'
 import type { MemoryMailer } from '../../shared/mailer'
@@ -298,5 +300,51 @@ describe('RN-ADM-06 só quem administra entra no painel', () => {
     expect((await request('POST', '/admin/change-password', { cookie: adm, body })).status).toBe(200)
     expect((await request('GET', '/admin/me', { cookie: adm })).status).toBe(200)
     expect((await request('GET', '/admin/me', { cookie: other })).status).toBe(401)
+  })
+})
+
+describe('RN-ADM-08 excluir empresa', () => {
+  const remove = (id: string, confirm: string) =>
+    request('POST', `/admin/companies/${id}/delete`, { cookie: adm, body: { confirm } })
+  const databases = async () =>
+    (await platformSql`select datname from pg_database where datname like '%\\_test\\_e\\_%'`).length
+
+  test('só com o nome certo; apaga banco, contas e acesso, e o e-mail fica livre', async () => {
+    const bia = await secondCompany()
+    expect((await remove(bia.id, 'Loja')).status).toBe(400)
+    expect(
+      (await request('POST', `/admin/companies/${bia.id}/delete`, { cookie: ana.cookie, body: { confirm: 'x' } }))
+        .status,
+    ).toBe(401)
+    expect(await databases()).toBe(1)
+
+    expect((await remove(bia.id, 'Loja da Bia')).status).toBe(200)
+    expect(await databases()).toBe(0)
+    expect((await request('GET', '/products', { cookie: bia.cookie })).status).toBe(401)
+    expect((await request('GET', '/products', { cookie: ana.cookie })).status).toBe(200)
+    expect((await remove(bia.id, 'Loja da Bia')).status).toBe(404)
+    // sobra só o registro de que foi excluída, sem dados da dona
+    const log = await platformSql`select action, details::text as details from admin_log`
+    expect(log).toHaveLength(1)
+    expect(log[0]!.details).not.toContain('bia@loja.com')
+    expect((await create()).status).toBe(200)
+  })
+
+  test('a primeira loja também: fica vazia, não volta ao reiniciar, e dá para criar outra', async () => {
+    const before = (await services.directory.primary())!
+    await createProduct(ana.user.id)
+    try {
+      expect((await remove(before.id, before.name)).status).toBe(200)
+      expect((await request('GET', '/products', { cookie: ana.cookie })).status).toBe(401)
+      expect((await runInCompany(before, () => db.select().from(auditLog))).length).toBe(0)
+      await runMigrations()
+      services.directory.refresh()
+      expect((await request('GET', '/admin/companies', { cookie: adm })).body).toEqual([])
+      expect((await create({ ownerEmail: ana.user.email })).status).toBe(200)
+    } finally {
+      // os outros testes usam a primeira loja: volta a mesma
+      await platformDb.insert(companies).values(before).onConflictDoNothing()
+      services.directory.refresh()
+    }
   })
 })

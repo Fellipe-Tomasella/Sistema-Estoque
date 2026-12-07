@@ -1,4 +1,4 @@
-import { normalizeBarcode, onlyDigits } from '@estoque/shared'
+import { normalizeBarcode, onlyDigits } from '@hyperstore/shared'
 import { XMLParser } from 'fast-xml-parser'
 import { ValidationError } from '../../shared/errors'
 

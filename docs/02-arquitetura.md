@@ -33,7 +33,7 @@
 ## 2. Estrutura de pastas
 
 ```
-sistema-estoque/
+hyperstore/
 ├── CLAUDE.md
 ├── README.md
 ├── package.json                 # workspaces + scripts raiz
@@ -252,7 +252,7 @@ Códigos em `packages/shared/enums.ts` (`ErrorCode`). HTTP: 400 validação, 401
 - Sem empresa no contexto, `db` lança erro (falha fechada). Código fora de requisição (scripts, tarefas) precisa de
   `runInCompany(empresa, …)`. **Nunca** guardar dado de loja em variável de módulo ou cache sem a chave da empresa.
 - `db/migrate.ts` cria o banco central se faltar e migra o central, a primeira empresa e todas as outras.
-  Schema das lojas: `bun run db:generate`; do central: `bun run --filter @estoque/api db:generate:admin`.
+  Schema das lojas: `bun run db:generate`; do central: `bun run --filter @hyperstore/api db:generate:admin`.
 - Painel: rotas em `/api/admin/*` (`modules/admin`, `modules/companies`), cookie próprio `adm` (`SameSite=Strict`, só em `/api/admin`).
 
 ## 4. Testes
@@ -270,8 +270,8 @@ Códigos em `packages/shared/enums.ts` (`ErrorCode`). HTTP: 400 validação, 401
 NODE_ENV=development
 PORT=3000
 APP_ORIGIN=http://localhost:5173
-DATABASE_URL=postgres://estoque:estoque@localhost:5432/estoque
-DATABASE_URL_TEST=postgres://estoque:estoque@localhost:5432/estoque_test
+DATABASE_URL=postgres://hyperstore:hyperstore@localhost:5432/hyperstore
+DATABASE_URL_TEST=postgres://hyperstore:hyperstore@localhost:5432/hyperstore_test
 SESSION_SECRET=troque-isto            # usado para derivar hash de tokens
 SMTP_HOST=
 SMTP_PORT=587

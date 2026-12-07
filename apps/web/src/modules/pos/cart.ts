@@ -1,4 +1,4 @@
-import { percentOf } from '@estoque/shared'
+import { percentOf } from '@hyperstore/shared'
 import type { Variant, VariantSearchResult } from '@/modules/products/types'
 import type { DraftState } from './composables/useSaleDraft'
 

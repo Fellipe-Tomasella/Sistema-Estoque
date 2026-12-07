@@ -22,9 +22,9 @@ export const env = {
   publicDir: optional('PUBLIC_DIR'),
   /** Pasta das fotos dos produtos (volume próprio em produção). Nos testes, uma pasta temporária. */
   mediaDir: isTest
-    ? `${process.env.TMPDIR ?? process.env.TEMP ?? '/tmp'}/estoque-test-media`
+    ? `${process.env.TMPDIR ?? process.env.TEMP ?? '/tmp'}/hyperstore-test-media`
     : (optional('MEDIA_DIR') ?? './media'),
-  /** Primeira conta (só com o banco vazio) — ver AuthService.ensureFirstUser. */
+  /** Primeira loja já na subida (opcional, só com o banco vazio); o normal é criar a empresa pelo painel /admin. */
   firstUser: {
     name: optional('FIRST_USER_NAME'),
     email: optional('FIRST_USER_EMAIL'),
@@ -39,6 +39,13 @@ export const env = {
   /** Cabeçalho com o IP real de quem acessa, preenchido pelo proxy. */
   clientIpHeader: (optional('CLIENT_IP_HEADER') ?? 'x-real-ip').toLowerCase(),
   appOrigin: required('APP_ORIGIN'),
+  /** IP público do servidor: para onde o domínio próprio das lojas aponta (RN-ADM-07). */
+  serverIp: optional('SERVER_IP'),
+  traefik: {
+    entryPoint: optional('TRAEFIK_ENTRYPOINT') ?? 'websecure',
+    httpEntryPoint: optional('TRAEFIK_HTTP_ENTRYPOINT') ?? 'web',
+    certResolver: optional('TRAEFIK_CERT_RESOLVER') ?? 'letsencryptresolver',
+  },
   databaseUrl: isTest ? required('DATABASE_URL_TEST') : required('DATABASE_URL'),
   sessionSecret: required('SESSION_SECRET'),
   smtp: {

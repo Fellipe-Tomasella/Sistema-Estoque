@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ItemCondition } from '@estoque/shared'
+import type { ItemCondition } from '@hyperstore/shared'
 import { Check, PackageSearch, TriangleAlert } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import EmptyState from '@/components/common/EmptyState.vue'

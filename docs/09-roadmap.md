@@ -20,7 +20,7 @@ Docs: 02, 08 §2.
 - [x] `docker-compose.dev.yml` + `docker/dev-init.sql` (banco de teste + extensões).
 - [x] API: Elysia com `/api/health`, `config/env.ts` validando variáveis, `error-handler`, `db/client.ts`, drizzle-kit configurado, primeira migration (extensões).
 - [x] `container.ts` (instâncias de repositories/services) e padrão de módulo de exemplo (`modules/health`).
-- [x] Setup de testes (`test/setup.ts`; `factories.ts` nasce na Etapa 2 com as primeiras entidades) rodando contra `estoque_test`.
+- [x] Setup de testes (`test/setup.ts`; `factories.ts` nasce na Etapa 2 com as primeiras entidades) rodando contra `hyperstore_test`.
 - [x] (front) Web: Vite + Vue + TS + Router + Pinia + vue-query + Tailwind v4 + shadcn-vue inicializado; `lib/api.ts` com Eden Treaty.
 - [x] (front) Proxy do Vite `/api → 127.0.0.1:3000` (mesma origem em dev).
 - [x] `packages/shared`: `money.ts` (com testes de `parseBRL`, `formatBRL`, `allocateDiscount`), `sizes.ts`, `enums.ts`.
@@ -33,7 +33,7 @@ Docs: 02, 08 §2.
 Docs: 02 §3.6, 04 RN-ACE, 06 §2 e §3.8.
 - [x] Tabelas `users`, `sessions`, `password_resets`, `store_settings`, `audit_log`.
 - [x] Login/logout/logout-all/me, sessão com cookie seguro, rate limit, origin-check.
-- [x] Esqueci/redefinir senha (SMTP opcional) + scripts `create-user` e `reset-password` (`bun run --filter @estoque/api user:create -- --name … --email …`).
+- [x] Esqueci/redefinir senha (SMTP opcional) + scripts `create-user` e `reset-password` (`bun run --filter @hyperstore/api user:create -- --name … --email …`).
 - [x] (front) `AppLayout` responsivo (sidebar desktop / barra inferior mobile), guard de rotas, tela de login, esqueci/redefinir senha, busca global (Ctrl+K) e Início.
 - [x] Configurações (API): dados da loja, UF, fuso, regime, switch fiscal, rodapé, alterar senha, sair de todos. Tema fica no front.
 - [x] (front) Componentes comuns: `PageHeader`, `MoneyInput`, `MoneyText`, datas via `lib/format`, `StatusBadge`, `ConfirmDialog`, `EmptyState`, toasts, banner off-line.
@@ -58,7 +58,7 @@ Docs: 04 RN-EST, RN-IMP, 05 Estoque, 06 §3.3.
 - [x] Histórico por variação e geral.
 - [x] Visão geral do estoque com “sem estoque” e “repor” (`/products?stock=out|low` + `/stock/alerts`); mínimo em massa.
 - [x] Importação: modelo, prévia, erros por linha, efetivar idempotente.
-- [x] `scripts/check-integrity.ts` (invariante 1) — `bun run --filter @estoque/api check-integrity`.
+- [x] `scripts/check-integrity.ts` (invariante 1) — `bun run --filter @hyperstore/api check-integrity`.
 
 - [x] (front) Telas: entradas (lista + nova), acerto com prévia do saldo, movimentos por variação e geral, importação com prévia.
 
@@ -150,7 +150,7 @@ Docs: 06 §5.
 ## Etapa 12 — Produção
 Docs: 08.
 - [x] Dockerfile, entrypoint com migrations, `backup.sh`, exemplo de Nginx (`docker/`). Imagem testada localmente.
-- [x] Stack de produção (Swarm + Traefik no Portainer): `deploy/estoque-stack.yml` + `deploy/LEIA.md`. Backup e restauração testados localmente.
+- [x] Stack de produção (Swarm + Traefik no Portainer): `deploy/hyperstore-stack.yml` + `deploy/LEIA.md`. Backup e restauração testados localmente.
 - [x] `release.yml` (GHCR) e build no `ci.yml`.
 - [x] Exportação ZIP (RN-ACE-04) — `GET /api/exports/full.zip`.
 - [x] Testes E2E Playwright dos cenários A1–A10 + login (`bun run test:e2e`, banco de teste).
@@ -161,7 +161,7 @@ Docs: 08.
 
 ## Etapa 13 — Loja virtual (v2) — em andamento
 Docs: 11 (respostas na §8, decisão 039).
-- [x] Fotos dos produtos no painel (até 5, capa, ordem, cor, “só interna”; lista, detalhe, busca e catálogo do PDV), volume `estoque_media` no backup.
+- [x] Fotos dos produtos no painel (até 5, capa, ordem, cor, “só interna”; lista, detalhe, busca e catálogo do PDV), volume `hyperstore_media` no backup.
 - [x] Dados do produto para o site (mostrar no site, preço do site, esconder preço, descrição do site) — RN-LOJ-01 a 04.
 - [x] Configurações → Loja virtual: no ar/fora do ar (pré-visualização logada), endereço, nome, frase, sobre, cor, WhatsApp, Instagram, e-mail de avisos, esconder esgotados.
 - [ ] Editor de páginas e blocos (banner, vitrines, perguntas frequentes) com publicar.
@@ -175,7 +175,10 @@ Docs: 02 §3.9, 04 RN-ADM (decisão 045).
 - [x] Banco central e um banco por empresa; a loja existente vira a primeira empresa sem mudar dados, sessão nem endereço (testado em cópia do banco).
 - [x] Painel `/admin`: criar empresa, uso, suspender/reativar, link de senha, acesso de suporte, histórico.
 - [x] Backup de todos os bancos, conferido com restauração.
-- [ ] Publicar em produção e criar a conta do administrador.
+- [x] Nome **HyperStore** em código, Docker, telas e documentação (decisão 046).
+- [x] Domínio próprio do site por empresa (RN-ADM-07, decisão 047).
+- [x] Excluir empresa e começar sem nenhuma (RN-ADM-08, decisão 048).
+- [ ] Publicar em produção, criar a conta do administrador e ligar o Traefik aos domínios.
 
 **Aceite:** uma empresa nunca vê dados de outra; empresa suspensa não entra e o site sai do ar; todo acesso de suporte fica registrado.
 

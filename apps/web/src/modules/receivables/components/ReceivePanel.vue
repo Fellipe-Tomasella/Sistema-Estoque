@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MoneyMethod } from '@estoque/shared'
+import type { MoneyMethod } from '@hyperstore/shared'
 import { ArrowLeftRight, Banknote, Check, CreditCard, FileText, LoaderCircle, QrCode, WandSparkles } from '@lucide/vue'
 import { watchDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'

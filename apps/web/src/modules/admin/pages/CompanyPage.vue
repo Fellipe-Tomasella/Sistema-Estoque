@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ArrowLeft, ExternalLink, KeyRound, LifeBuoy, LoaderCircle, Pencil, Play, Ban } from '@lucide/vue'
+import { ArrowLeft, KeyRound, LifeBuoy, LoaderCircle, Pencil, Play, Ban, Trash2 } from '@lucide/vue'
 import { computed, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import EmptyState from '@/components/common/EmptyState.vue'
 import PageHeader from '@/components/common/PageHeader.vue'
@@ -21,19 +21,24 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { formatDate, formatDateTime } from '@/lib/format'
+import { queryClient } from '@/lib/query'
 import AccessLinkDialog from '../components/AccessLinkDialog.vue'
+import DomainCard from '../components/DomainCard.vue'
 import { type AccessLink, useCompany } from '../useCompanies'
 
 /** Uma empresa: uso, contas, suspender/reativar, link de senha, acesso de suporte e histórico (RN-ADM-03 a 05). */
-const { query, update, suspend, reactivate, accessLink, support } = useCompany(String(useRoute().params.id))
+const router = useRouter()
+const { query, update, suspend, reactivate, accessLink, support, remove } = useCompany(String(useRoute().params.id))
 const { data: company, isPending, error } = query
 
-const dialog = ref<'edit' | 'suspend' | 'support' | null>(null)
+const dialog = ref<'edit' | 'suspend' | 'support' | 'delete' | null>(null)
 const form = reactive({ name: '', notes: '', reason: '' })
 const link = ref<AccessLink | null>(null)
-const busy = computed(() => update.isPending.value || suspend.isPending.value || support.isPending.value)
+const busy = computed(
+  () => update.isPending.value || suspend.isPending.value || support.isPending.value || remove.isPending.value,
+)
 
-function open(which: 'edit' | 'suspend' | 'support') {
+function open(which: 'edit' | 'suspend' | 'support' | 'delete') {
   Object.assign(form, { name: company.value!.name, notes: company.value!.notes ?? '', reason: '' })
   dialog.value = which
 }
@@ -46,12 +51,24 @@ const close = (message: string) => ({
 function submit() {
   if (dialog.value === 'edit') update.mutate({ name: form.name, notes: form.notes || null }, close('Dados salvos.'))
   else if (dialog.value === 'suspend') suspend.mutate(form.reason, close('Empresa suspensa.'))
-  else support.mutate(form.reason)
+  else if (dialog.value === 'support') support.mutate(form.reason)
+  else {
+    const name = company.value!.name
+    remove.mutate(form.reason, {
+      onSuccess: async () => {
+        toast.success(`${name} foi excluída.`)
+        await router.replace('/admin')
+        queryClient.removeQueries({ queryKey: ['admin', 'domain'] })
+        queryClient.resetQueries({ queryKey: ['admin', 'companies'] })
+      },
+    })
+  }
 }
 const TEXT = {
   edit: { title: 'Editar empresa', action: 'Salvar' },
   suspend: { title: 'Suspender empresa?', action: 'Suspender' },
   support: { title: 'Acessar como suporte', action: 'Acessar' },
+  delete: { title: 'Excluir empresa de vez?', action: 'Excluir tudo' },
 }
 
 const size = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
@@ -73,10 +90,12 @@ const ACTIONS: Record<string, string> = {
   reactivate: 'Reativou',
   access_link: 'Gerou link de senha',
   support: 'Acessou como suporte',
+  domain: 'Cadastrou o domínio',
+  domain_remove: 'Removeu o domínio',
 }
 const detail = (details: unknown) => {
-  const d = (details ?? {}) as { reason?: string | null; email?: string }
-  return d.reason ?? d.email ?? ''
+  const d = (details ?? {}) as { reason?: string | null; email?: string; domain?: string }
+  return d.reason ?? d.email ?? d.domain ?? ''
 }
 </script>
 
@@ -141,18 +160,11 @@ const detail = (details: unknown) => {
           </div>
         </Card>
 
-        <Card v-if="company.siteSlug || company.notes" class="gap-3 p-4 text-sm shadow-sm">
-          <p v-if="company.siteSlug">
-            <span class="text-muted-foreground">Site: </span>
-            <a
-              :href="`/${company.siteSlug}`"
-              target="_blank"
-              class="inline-flex items-center gap-1 text-brand hover:underline"
-            >
-              /{{ company.siteSlug }} <ExternalLink class="size-3.5" />
-            </a>
-          </p>
-          <p v-if="company.notes" class="whitespace-pre-line">{{ company.notes }}</p>
+        <DomainCard :company-id="company.id" :site-slug="company.siteSlug" />
+
+        <Card v-if="company.notes" class="gap-3 p-4 text-sm shadow-sm">
+          <h2 class="text-base font-semibold">Anotações</h2>
+          <p class="whitespace-pre-line">{{ company.notes }}</p>
         </Card>
 
         <Card class="gap-3 p-4 shadow-sm">
@@ -179,6 +191,15 @@ const detail = (details: unknown) => {
               <Play /> Reativar empresa
             </Button>
           </template>
+          <div class="space-y-3 border-t pt-3">
+            <p class="text-sm text-muted-foreground">
+              Excluir apaga de vez os dados, as fotos, as contas e o site desta empresa. Para recomeçar do zero, exclua
+              e crie uma empresa nova.
+            </p>
+            <Button variant="outline" class="text-destructive hover:text-destructive" @click="open('delete')">
+              <Trash2 /> Excluir empresa
+            </Button>
+          </div>
         </Card>
       </div>
 
@@ -207,6 +228,10 @@ const detail = (details: unknown) => {
             {{ company.name }} perde o acesso na hora{{ company.siteSlug ? ' e o site sai do ar' : '' }}. Os dados ficam
             guardados e você pode reativar quando quiser.
           </DialogDescription>
+          <DialogDescription v-else-if="dialog === 'delete'">
+            Produtos, vendas, clientes, fiado, fotos, contas e site de <strong>{{ company.name }}</strong> são apagados.
+            <strong>Não dá para desfazer.</strong> Para tirar do ar sem apagar, use Suspender.
+          </DialogDescription>
           <DialogDescription v-else
             >O nome aqui é só para você; o da loja fica nas configurações dela.</DialogDescription
           >
@@ -222,6 +247,12 @@ const detail = (details: unknown) => {
               <Textarea id="c-notes" v-model="form.notes" rows="3" maxlength="1000" />
             </div>
           </template>
+          <div v-else-if="dialog === 'delete'" class="space-y-2">
+            <Label for="c-confirm"
+              >Digite <strong>{{ company.name }}</strong> para confirmar</Label
+            >
+            <Input id="c-confirm" v-model="form.reason" required autocomplete="off" />
+          </div>
           <div v-else class="space-y-2">
             <Label for="c-reason">{{
               dialog === 'support' ? 'Motivo do acesso' : 'Motivo (opcional, só você vê)'
@@ -243,8 +274,8 @@ const detail = (details: unknown) => {
           <Button
             type="submit"
             form="company-form"
-            :variant="dialog === 'suspend' ? 'destructive' : 'default'"
-            :disabled="busy"
+            :variant="dialog === 'suspend' || dialog === 'delete' ? 'destructive' : 'default'"
+            :disabled="busy || (dialog === 'delete' && form.reason.trim() !== company.name)"
           >
             <LoaderCircle v-if="busy" class="animate-spin" /> {{ dialog && TEXT[dialog].action }}
           </Button>

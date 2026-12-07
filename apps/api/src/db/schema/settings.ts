@@ -1,4 +1,4 @@
-import { TAX_REGIMES } from '@estoque/shared'
+import { TAX_REGIMES } from '@hyperstore/shared'
 import { sql } from 'drizzle-orm'
 import { boolean, check, integer, pgEnum, pgTable, text } from 'drizzle-orm/pg-core'
 import { updatedAt } from './columns'

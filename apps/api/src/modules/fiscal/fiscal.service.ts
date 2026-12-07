@@ -1,4 +1,4 @@
-import { onlyDigits } from '@estoque/shared'
+import { onlyDigits } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
 import { BusinessRuleError, NotFoundError, ValidationError } from '../../shared/errors'
 import type { AuditService } from '../audit/audit.service'

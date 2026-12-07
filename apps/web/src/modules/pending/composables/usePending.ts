@@ -1,4 +1,4 @@
-import type { ShippingStatus } from '@estoque/shared'
+import type { ShippingStatus } from '@hyperstore/shared'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { client, unwrap } from '@/lib/api'
 import { keys, queryClient } from '@/lib/query'

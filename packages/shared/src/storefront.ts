@@ -51,3 +51,23 @@ export function normalizeWhatsapp(text: string): string | null {
   const full = digits.length === 10 || digits.length === 11 ? `55${digits}` : digits
   return full.length >= 12 && full.length <= 13 ? full : null
 }
+
+const DOMAIN = /^(?=.{4,200}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/
+
+/** “https://www.Jooliv.com.br/” → “jooliv.com.br”. null = não é um domínio. O `www.` é tratado à parte. */
+export function normalizeDomain(text: string): string | null {
+  try {
+    const host = new URL(`http://${text.trim().replace(/^[a-z]+:\/\//i, '')}`).hostname.replace(/^www\./, '')
+    return DOMAIN.test(host) ? host : null
+  } catch {
+    return null
+  }
+}
+
+/** Domínio principal (`loja.com`, `loja.com.br`) também atende com `www.`; subdomínio (`site.loja.com`), não. */
+export function domainHosts(domain: string): string[] {
+  const labels = domain.split('.')
+  const registrable =
+    labels.length === 2 || (labels.length === 3 && /^[a-z]{2}$/.test(labels[2]!) && labels[1]!.length <= 3)
+  return registrable ? [domain, `www.${domain}`] : [domain]
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { APP_NAME } from '@hyperstore/shared'
 import { Shirt } from '@lucide/vue'
 </script>
 
@@ -9,7 +10,7 @@ import { Shirt } from '@lucide/vue'
         <Shirt class="size-5" />
       </div>
       <div class="leading-tight">
-        <p class="font-semibold">Estoque</p>
+        <p class="font-semibold">{{ APP_NAME }}</p>
         <p class="text-xs text-muted-foreground">Painel de gestão</p>
       </div>
     </div>

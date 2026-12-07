@@ -1,4 +1,4 @@
-import type { MoneyMethod, RefundStatus } from '@estoque/shared'
+import type { MoneyMethod, RefundStatus } from '@hyperstore/shared'
 import { db } from '../../db/client'
 import { BusinessRuleError, NotFoundError, ValidationError } from '../../shared/errors'
 import type { AuditService } from '../audit/audit.service'

@@ -1,4 +1,4 @@
-import { ADJUSTMENT_REASONS, STOCK_MOVEMENT_TYPES } from '@estoque/shared'
+import { ADJUSTMENT_REASONS, STOCK_MOVEMENT_TYPES } from '@hyperstore/shared'
 import { t } from 'elysia'
 import { OneOf } from '../../shared/schemas'
 

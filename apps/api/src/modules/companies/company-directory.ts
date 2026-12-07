@@ -39,6 +39,12 @@ export class CompanyDirectory {
     return (await this.all()).find((c) => c.siteSlug === slug) ?? null
   }
 
+  /** Empresa dona do domínio próprio, com ou sem `www.`. */
+  async byHost(host: string) {
+    const domain = host.replace(/^www\./, '')
+    return (await this.all()).find((c) => c.domain === domain) ?? null
+  }
+
   /**
    * Trocar a empresa no começo do token não dá acesso a nada: o token inteiro precisa existir no banco dela.
    * Token sem empresa é de antes de haver várias: vale para a primeira loja.

@@ -148,7 +148,12 @@ Sessão própria (cookie `adm`); o login das lojas recebe 401 aqui.
 | GET · PATCH | `/admin/companies/:id` | detalhe com histórico · `{ name?, notes? }` |
 | POST | `/admin/companies/:id/suspend` · `/reactivate` | `{ reason? }` · sem corpo |
 | POST | `/admin/companies/:id/access-link` | `{ email }` → link de senha (7 dias) |
+| POST | `/admin/companies/:id/delete` | `{ confirm }` (nome da empresa) → apaga de vez (RN-ADM-08) |
 | POST | `/admin/companies/:id/support` | `{ reason }` → abre a sessão de suporte (cookie `sid`, 2 h) |
+| GET · PUT | `/admin/companies/:id/domain` | situação do domínio próprio · `{ domain }` (null remove) |
+| POST | `/admin/companies/:id/domain/check` | confere DNS e HTTPS agora |
+| GET | `/traefik` | configuração dinâmica para o Traefik; 404 para quem vem da internet |
+| GET | `/storefront/address` | `{ siteUrl }`: endereço divulgado do site (sessão da loja) |
 
 ## Loja virtual (`modules/storefront`) — docs/11
 

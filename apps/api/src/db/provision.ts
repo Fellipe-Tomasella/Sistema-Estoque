@@ -24,9 +24,20 @@ export async function createDatabase(name: string) {
   }
 }
 
-/** Só para desfazer uma criação que falhou no meio (e nos testes). Empresa existente nunca é apagada. */
+/** Apaga o banco de uma empresa: exclusão pelo painel (RN-ADM-08), criação que falhou no meio e testes. */
 export async function dropDatabase(name: string) {
   if (name === primaryDatabase) throw new Error('O banco principal não pode ser apagado.')
   await closeConnection(name)
   await server().unsafe(`drop database if exists ${quote(name)} with (force)`)
+}
+
+/** O banco do DATABASE_URL não pode sumir (o sistema se conecta por ele): fica sem nenhuma tabela. */
+export async function emptyPrimaryDatabase() {
+  await server().begin(async (tx) => {
+    await tx`drop schema public cascade`
+    await tx`drop schema if exists drizzle cascade`
+    await tx`create schema public`
+  })
+  // conexões abertas ainda têm consultas preparadas das tabelas antigas
+  await closeConnection(primaryDatabase)
 }

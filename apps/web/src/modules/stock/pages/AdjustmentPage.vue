@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AdjustmentReason } from '@estoque/shared'
+import type { AdjustmentReason } from '@hyperstore/shared'
 import { ArrowRight, LoaderCircle, X } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'

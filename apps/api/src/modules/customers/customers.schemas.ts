@@ -1,4 +1,4 @@
-import { DOCUMENT_TYPES } from '@estoque/shared'
+import { DOCUMENT_TYPES } from '@hyperstore/shared'
 import { t } from 'elysia'
 import { OneOf } from '../../shared/schemas'
 

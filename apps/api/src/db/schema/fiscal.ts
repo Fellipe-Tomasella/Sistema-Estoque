@@ -1,4 +1,4 @@
-import { FISCAL_DOC_STATUSES, FISCAL_DOC_TYPES } from '@estoque/shared'
+import { FISCAL_DOC_STATUSES, FISCAL_DOC_TYPES } from '@hyperstore/shared'
 import { date, index, pgEnum, pgTable, text, uuid } from 'drizzle-orm/pg-core'
 import { users } from './auth'
 import { createdAt, id, updatedAt } from './columns'

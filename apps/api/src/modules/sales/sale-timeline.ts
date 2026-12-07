@@ -1,6 +1,6 @@
 // Linha do tempo da venda (RN-DEV-09): cancelamento, retorno físico, devolução de dinheiro e nota são registros
 // separados, todos visíveis aqui.
-import { formatBRL, type ShippingStatus } from '@estoque/shared'
+import { formatBRL, type ShippingStatus } from '@hyperstore/shared'
 import type { Payment, Refund, Return, Sale } from '../../db/schema'
 import { formatSaleNumber, type TimelineEvent } from './sale-view'
 

@@ -1,15 +1,18 @@
+import { APP_NAME } from '@hyperstore/shared'
 import { companyDatabase } from '../../db/client'
 import { runInCompany } from '../../db/company-context'
 import { migrateCompanyDatabase } from '../../db/migrate'
 import type { Admin, Company } from '../../db/platform/schema'
-import { createDatabase, dropDatabase } from '../../db/provision'
+import { createDatabase, dropDatabase, emptyPrimaryDatabase } from '../../db/provision'
 import { BusinessRuleError, ConflictError, NotFoundError, ValidationError } from '../../shared/errors'
 import type { Mailer } from '../../shared/mailer'
+import type { MediaStorage } from '../../shared/media-storage'
 import { isUniqueViolation } from '../../shared/sql'
 import type { AuthService, ClientInfo } from '../auth/auth.service'
 import type { SettingsService } from '../settings/settings.service'
 import { type CompaniesRepository, type CompanyUsage, newCompanyKey } from './companies.repository'
 import type { CompanyDirectory } from './company-directory'
+import { siteUrlOf } from './domains.service'
 import type { CreateCompanyInput, UpdateCompanyInput } from './companies.schemas'
 
 const clean = (text: string) => text.trim().replace(/\s+/g, ' ')
@@ -21,6 +24,8 @@ const toDto = (company: Company, usage: CompanyUsage | null) => ({
   statusReason: company.statusReason,
   notes: company.notes,
   siteSlug: company.siteSlug,
+  domain: company.domain,
+  siteUrl: siteUrlOf(company),
   isPrimary: company.isPrimary,
   createdAt: company.createdAt.toISOString(),
   /** null = não foi possível ler o banco da empresa agora. */
@@ -35,6 +40,7 @@ export class CompaniesService {
     private readonly auth: AuthService,
     private readonly settings: SettingsService,
     private readonly mailer: Mailer,
+    private readonly media: MediaStorage,
   ) {}
 
   async list() {
@@ -73,7 +79,7 @@ export class CompaniesService {
       })
       await this.log(admin, created, 'create', { ownerName, email })
     } catch (error) {
-      if (created) await this.repo.undoInsert(created.id)
+      if (created) await this.repo.remove(created.id)
       await dropDatabase(database)
       if (isUniqueViolation(error)) throw new ConflictError('Este e-mail já é usado em uma empresa.')
       throw error
@@ -117,6 +123,35 @@ export class CompaniesService {
     return this.get(id)
   }
 
+  /**
+   * RN-ADM-08: apaga a empresa de vez — banco, fotos, contas, domínio e histórico. Só com o nome digitado. Se parar no
+   * meio, a empresa fica suspensa na lista e dá para excluir de novo.
+   */
+  async delete(id: string, confirm: string, admin: Admin) {
+    const company = await this.find(id)
+    if (clean(confirm) !== clean(company.name)) {
+      throw new ValidationError('Digite o nome da empresa exatamente como aparece para excluir.', { field: 'confirm' })
+    }
+    // ninguém grava mais nada enquanto apaga
+    await this.repo.update(id, { status: 'suspended' })
+    this.directory.refresh()
+    const photos = await this.repo.photoIds(company.database).catch(() => [])
+    if (company.isPrimary) {
+      await emptyPrimaryDatabase()
+      await migrateCompanyDatabase(company.database)
+    } else await dropDatabase(company.database)
+    for (const photo of photos) await this.media.remove(photo)
+    await this.repo.log({
+      adminId: admin.id,
+      companyId: null,
+      action: 'delete',
+      details: { name: company.name, primary: company.isPrimary },
+    })
+    await this.repo.remove(id)
+    this.directory.refresh()
+    return { ok: true }
+  }
+
   /** RN-ADM-04: link para a dona criar outra senha (vale 7 dias). A senha atual continua valendo até ela trocar. */
   async sendAccessLink(id: string, email: string, admin: Admin) {
     const company = await this.find(id)
@@ -144,9 +179,9 @@ export class CompaniesService {
       try {
         await this.mailer.send({
           to: user.email,
-          subject: 'Seu acesso ao sistema de estoque',
+          subject: `Seu acesso ao ${APP_NAME}`,
           text:
-            `Olá, ${user.name}.\n\nPara criar a sua senha e entrar no sistema, abra o link abaixo (vale por 7 dias):\n` +
+            `Olá, ${user.name}.\n\nPara criar a sua senha e entrar no ${APP_NAME}, abra o link abaixo (vale por 7 dias):\n` +
             `${url}\n\nSeu e-mail de acesso é ${user.email}.`,
         })
         emailed = true

@@ -1,4 +1,4 @@
-import { formatBRL } from '@estoque/shared'
+import { formatBRL } from '@hyperstore/shared'
 import type { Content } from 'pdfmake/interfaces'
 import type { StoreSettings } from '../../db/schema'
 import { BusinessRuleError } from '../../shared/errors'

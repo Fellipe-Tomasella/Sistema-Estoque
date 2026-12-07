@@ -1,5 +1,6 @@
-import { normalizeWhatsapp } from '@estoque/shared'
+import { normalizeWhatsapp } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
+import { requireCompany } from '../../db/company-context'
 import type { StorefrontSettings, WebOrder, WebOrderItem } from '../../db/schema'
 import {
   BusinessRuleError,
@@ -12,6 +13,7 @@ import type { Mailer } from '../../shared/mailer'
 import { RateLimiter } from '../../shared/rate-limiter'
 import { isUniqueViolation } from '../../shared/sql'
 import type { AuditService } from '../audit/audit.service'
+import { siteUrlOf } from '../companies/domains.service'
 import type { CustomersService } from '../customers/customers.service'
 import type { SaleDraftsService } from '../sales/sale-drafts.service'
 import type { SettingsService } from '../settings/settings.service'
@@ -240,7 +242,7 @@ export class WebOrdersService {
       origin: this.origin,
       storeWhatsapp: site.whatsapp,
       accentColor: site.accentColor,
-      storePath: site.slug ? `/${site.slug}` : null,
+      storeUrl: siteUrlOf(requireCompany(), site.slug),
       sellerEmail: site.notifyEmail,
     }
     const messages = [

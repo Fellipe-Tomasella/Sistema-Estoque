@@ -1,4 +1,4 @@
-import type { DiscountKind } from '@estoque/shared'
+import type { DiscountKind } from '@hyperstore/shared'
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useDebounceFn } from '@vueuse/core'
 import { computed, reactive, ref, type Ref, watch } from 'vue'

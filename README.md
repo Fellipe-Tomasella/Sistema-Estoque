@@ -1,12 +1,12 @@
-# Sistema de Estoque, Vendas e Fiado
+# HyperStore (estoque, vendas, fiado e loja virtual)
 
 Painel web (com PWA) para uma loja on-line de roupas: produtos com cor/tamanho, estoque, PDV, dinheiro/Pix/cartão/fiado,
 cancelamentos, devoluções e trocas, relatórios e fechamento diário. Empresa MEI.
 
 ## Operação básica (dev)
 
-Pré-requisitos: Bun 1.3, PostgreSQL 18 (instalado ou `bun run db:up`) com os bancos `estoque` e `estoque_test`
-(role/senha `estoque`), Docker só para gerar a imagem.
+Pré-requisitos: Bun 1.3, PostgreSQL 18 (instalado ou `bun run db:up`) com os bancos `hyperstore` e `hyperstore_test`
+(role/senha `hyperstore`), Docker só para gerar a imagem.
 
 ```bash
 cp .env.example .env        # primeira vez
@@ -22,7 +22,7 @@ bun run dev                 # API em :3000 e front em http://localhost:5173
 | Testes de regra (API, banco de teste) | `bun run test` |
 | E2E A1–A10 (Playwright, banco de teste) | `bunx playwright install chromium` (1ª vez) e `bun run test:e2e` |
 | Build do front | `bun run build` |
-| Imagem de produção | `docker build -f docker/Dockerfile -t sistema-estoque .` |
+| Imagem de produção | `docker build -f docker/Dockerfile -t hyperstore .` |
 | Criar usuária | `cd apps/api && bun run user:create --name "…" --email "…"` |
 | Redefinir senha | `cd apps/api && bun run user:reset-password --email "…"` |
 | Conferir integridade (estoque, fiado) | `cd apps/api && bun run check-integrity` |

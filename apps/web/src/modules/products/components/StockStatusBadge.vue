@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { StockStatus } from '@estoque/shared'
+import type { StockStatus } from '@hyperstore/shared'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 
 defineProps<{ status: StockStatus; active?: boolean }>()

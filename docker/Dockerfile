@@ -1,5 +1,5 @@
 # Imagem única (docs/08): a API Bun/Elysia serve /api e o build do Vue. Build a partir da raiz do repositório:
-#   docker build -f docker/Dockerfile -t sistema-estoque .
+#   docker build -f docker/Dockerfile -t hyperstore .
 # O Bun executa o TypeScript direto (sem bundle), então a imagem leva o código da API e do shared.
 
 FROM oven/bun:1.3.13 AS deps
@@ -15,7 +15,7 @@ COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/api apps/api
 COPY apps/web apps/web
-RUN bun run --filter @estoque/web build
+RUN bun run --filter @hyperstore/web build
 
 FROM oven/bun:1.3.13 AS prod-deps
 WORKDIR /app
@@ -23,7 +23,7 @@ COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
-RUN bun install --frozen-lockfile --production --filter @estoque/api
+RUN bun install --frozen-lockfile --production --filter @hyperstore/api
 
 FROM oven/bun:1.3.13-slim AS runtime
 WORKDIR /app

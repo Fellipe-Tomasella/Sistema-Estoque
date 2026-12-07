@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { APP_NAME } from '../../packages/shared/src/brand'
 import { PANEL_PATHS } from '../../packages/shared/src/storefront'
 
 /** O service worker só responde com o painel nas rotas do painel: o site da loja (`/<nome>`) vem do servidor. */
@@ -21,9 +22,9 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
-        name: 'Estoque e Vendas',
-        short_name: 'Estoque',
-        description: 'Estoque, vendas e fiado da loja',
+        name: APP_NAME,
+        short_name: APP_NAME,
+        description: 'Estoque, vendas, fiado e loja virtual',
         lang: 'pt-BR',
         start_url: '/',
         display: 'standalone',

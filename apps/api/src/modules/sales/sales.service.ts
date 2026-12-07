@@ -1,4 +1,4 @@
-import type { ShippingStatus } from '@estoque/shared'
+import type { ShippingStatus } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
 import type { Sale, SaleItem } from '../../db/schema'
 import { BusinessRuleError, NotFoundError, ValidationError } from '../../shared/errors'

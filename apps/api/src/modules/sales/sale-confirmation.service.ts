@@ -1,4 +1,4 @@
-import { allocateDiscount, ErrorCode, type SalePaymentStatus } from '@estoque/shared'
+import { allocateDiscount, ErrorCode, type SalePaymentStatus } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
 import type { Customer, Sale } from '../../db/schema'
 import { businessDate } from '../../shared/business-date'

@@ -1,4 +1,4 @@
-# CLAUDE.md — Sistema de Estoque, Vendas e Fiado
+# CLAUDE.md — HyperStore (estoque, vendas, fiado e loja virtual)
 
 Este arquivo é lido automaticamente pelo Claude Code. Ele resume como trabalhar neste repositório.
 Os detalhes estão em `docs/`. **Leia os documentos antes de escrever código.**
@@ -38,7 +38,7 @@ Foco: **notebook (desktop)**. Celular: consulta e operações simples, instaláv
 - Web: **Vue 3 + Vite + TypeScript**, Vue Router, Pinia, TanStack Query (vue-query), **shadcn-vue + Tailwind CSS v4**, @lucide/vue, vee-validate + zod 3. Visual: `design/stitch` (decisão 031).
 - Cliente HTTP tipado: **Eden Treaty** (tipos vêm direto da API).
 - PWA: `vite-plugin-pwa` (instalável; sem cache de dados da API).
-- Deploy: Docker (1 imagem `app` que serve API + SPA) + Postgres + backup, atrás do **Traefik** da VPS (Docker Swarm no Portainer) — `deploy/estoque-stack.yml`.
+- Deploy: Docker (1 imagem `app` que serve API + SPA) + Postgres + backup, atrás do **Traefik** da VPS (Docker Swarm no Portainer) — `deploy/hyperstore-stack.yml`.
 
 ## Comandos (criar na Etapa 0 e manter atualizados aqui)
 
@@ -47,18 +47,18 @@ cp .env.example .env             # primeira vez
 bun install                      # instala tudo (workspaces)
 bun run dev                      # sobe api (3000) e web (5173) juntos — abra http://localhost:5173
 bun run db:up                    # Postgres via docker-compose.dev.yml (db:down para parar)
-                                 # ou Postgres instalado: role/senha estoque, bancos estoque e estoque_test
+                                 # ou Postgres instalado: role/senha hyperstore, bancos hyperstore e hyperstore_test
 bun run db:generate              # gera migration a partir do schema Drizzle
 bun run db:migrate               # aplica migrations
                                  # (central + todas as empresas; o usuário do Postgres precisa de CREATEDB)
-bun run --filter @estoque/api db:generate:admin   # migration do banco central (db/platform)
-bun run --filter @estoque/api admin:create --name "…" --email "…"   # conta do painel /admin
+bun run --filter @hyperstore/api db:generate:admin   # migration do banco central (db/platform)
+bun run --filter @hyperstore/api admin:create --name "…" --email "…"   # conta do painel /admin
 bun run db:seed                  # dados de exemplo (só dev)
 bun run test                     # testes da API (bun test) contra banco de teste
 bun run test:e2e                 # Playwright A1–A10 + login (sobe API 3100 e web 5174 no banco de teste)
 bun run lint && bun run typecheck
 bun run build                    # build de produção do front (a API roda o TS direto)
-docker build -f docker/Dockerfile -t sistema-estoque .   # imagem única (API + front)
+docker build -f docker/Dockerfile -t hyperstore .   # imagem única (API + front)
 ```
 
 ## Regras de trabalho (obrigatórias)
@@ -69,7 +69,7 @@ docker build -f docker/Dockerfile -t sistema-estoque .   # imagem única (API + 
 4. **Dinheiro sempre em centavos inteiros** (`integer`, sufixo `Cents`). Nunca `float`/`numeric` em JS. Formatação só na borda (UI/PDF).
 5. **Datas:** `timestamptz` em UTC + coluna `business_date` (data local da loja, fuso em `store_settings.timezone`). Relatórios e fechamento usam `business_date`.
 6. **Estoque só muda via `StockService`**, que grava `stock_movements` e atualiza `variants.stock_qty` na mesma transação. Proibido `UPDATE variants SET stock_qty` fora dele.
-7. **Nada financeiro é apagado.** Vendas, pagamentos, movimentos e devoluções são anulados/estornados com motivo, nunca `DELETE`.
+7. **Nada financeiro é apagado.** Vendas, pagamentos, movimentos e devoluções são anulados/estornados com motivo, nunca `DELETE`. Única exceção: excluir a empresa inteira pelo `/admin` (RN-ADM-08).
 8. **Idempotência:** confirmação de venda, recebimentos e cancelamentos devem ser seguros contra clique duplo, recarregamento e dois dispositivos (ver RN-VEN-08, RN-FIA-09, RN-CAN-07).
 9. **Textos da interface em português do Brasil.** Código, nomes de tabelas e variáveis em inglês (glossário em docs/03).
 10. **Não adicionar** metas, KPIs, dashboards comerciais, multiusuário, planos/cobrança das empresas, marketplace, integrações (maquininha, bancos, redes sociais, transportadoras, emissor fiscal) sem pedido registrado em `docs/decisoes.md`.

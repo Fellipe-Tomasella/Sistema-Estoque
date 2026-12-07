@@ -1,10 +1,10 @@
 -- Executado só na primeira subida do volume de desenvolvimento.
-CREATE DATABASE estoque_test;
+CREATE DATABASE hyperstore_test;
 
-\connect estoque
+\connect hyperstore
 CREATE EXTENSION IF NOT EXISTS unaccent;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
-\connect estoque_test
+\connect hyperstore_test
 CREATE EXTENSION IF NOT EXISTS unaccent;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;

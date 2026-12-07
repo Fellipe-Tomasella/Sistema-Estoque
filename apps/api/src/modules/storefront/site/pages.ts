@@ -1,4 +1,4 @@
-import { formatBRL, slugify } from '@estoque/shared'
+import { formatBRL, slugify } from '@hyperstore/shared'
 import type { StorefrontSettings } from '../../../db/schema'
 import type { PublicProduct } from '../storefront.service'
 import { type Html, html, json, raw } from './html'
@@ -8,17 +8,20 @@ import { BAG_SCRIPT, CART_SCRIPT, PRODUCT_SCRIPT } from './site-script'
 export interface SiteContext {
   settings: StorefrontSettings
   title: string
-  /** Endereço público absoluto do sistema (APP_ORIGIN), para links e prévia no WhatsApp. */
-  origin: string
+  /** Começo dos links desta visita: `/<nome-da-loja>` no sistema ou vazio no domínio próprio. */
+  base: string
+  /** Endereço divulgado do site (domínio próprio, se no ar): buscadores, prévia e mensagens do WhatsApp. */
+  siteUrl: string
   preview: boolean
   /** Categorias com peças no site (menu do topo). */
   categories: string[]
 }
 
-const base = (ctx: SiteContext) => `/${ctx.settings.slug}`
-const categoryLink = (ctx: SiteContext, c: string | null) =>
-  c ? `${base(ctx)}?categoria=${encodeURIComponent(c)}#colecao` : base(ctx)
-export const productPath = (ctx: SiteContext, p: PublicProduct) => `${base(ctx)}/p/${p.id}/${slugify(p.name)}`
+const home = (ctx: SiteContext) => ctx.base || '/'
+const categoryQuery = (c: string | null) => (c ? `?categoria=${encodeURIComponent(c)}` : '')
+const categoryLink = (ctx: SiteContext, c: string | null) => `${home(ctx)}${categoryQuery(c)}${c ? '#colecao' : ''}`
+const productSuffix = (p: PublicProduct) => `/p/${p.id}/${slugify(p.name)}`
+export const productPath = (ctx: SiteContext, p: PublicProduct) => `${ctx.base}${productSuffix(p)}`
 
 const price = (p: PublicProduct) =>
   p.priceCents === null ? 'Consulte' : `${p.priceFrom ? 'a partir de ' : ''}${formatBRL(p.priceCents)}`
@@ -46,9 +49,16 @@ const ICON = {
 
 function layout(
   ctx: SiteContext,
-  page: { title: string; description?: string | null; image?: string | null; path: string; body: Html },
+  page: {
+    title: string
+    description?: string | null
+    image?: string | null
+    /** Depois do endereço do site: vazio no início, `/sacola`… */
+    path: string
+    body: Html
+  },
 ) {
-  const url = `${ctx.origin}${page.path}`
+  const url = `${ctx.siteUrl}${page.path}`
   const description = page.description ?? ctx.settings.tagline ?? ctx.title
   const chat = whatsappLink(ctx, `Olá! Vim pelo site da ${ctx.title}.`)
   return html`<!doctype html>
@@ -64,7 +74,7 @@ function layout(
         <meta property="og:title" content="${page.title}" />
         <meta property="og:description" content="${description}" />
         <meta property="og:url" content="${url}" />
-        ${page.image ? html`<meta property="og:image" content="${ctx.origin}${page.image}" />` : ''}
+        ${page.image ? html`<meta property="og:image" content="${new URL(page.image, ctx.siteUrl).href}" />` : ''}
         ${ctx.preview ? html`<meta name="robots" content="noindex" />` : ''}
         <meta name="theme-color" content="${ctx.settings.accentColor}" />
         <style>
@@ -76,10 +86,10 @@ function layout(
         ${ctx.settings.announcement ? html`<div class="announce">${ctx.settings.announcement}</div>` : ''}
         <header class="top">
           <div class="wrap">
-            <a class="brand" href="${base(ctx)}">${ctx.title}</a>
+            <a class="brand" href="${home(ctx)}">${ctx.title}</a>
             ${ctx.categories.length ? html`<nav class="nav" aria-label="Categorias">${ctx.categories.slice(0, 6).map((c) => html`<a href="${categoryLink(ctx, c)}">${c}</a>`)}</nav>` : ''}
             <div class="top-actions">
-              <a class="icon-btn" href="${base(ctx)}/sacola" data-open-bag aria-label="Abrir sacola"
+              <a class="icon-btn" href="${ctx.base}/sacola" data-open-bag aria-label="Abrir sacola"
                 >${ICON.bag}<span class="count" data-bag-count hidden></span
               ></a>
             </div>
@@ -89,14 +99,14 @@ function layout(
         <footer class="foot">
           <div class="wrap">
             <div>
-              <a class="brand" href="${base(ctx)}">${ctx.title}</a>
+              <a class="brand" href="${home(ctx)}">${ctx.title}</a>
               ${ctx.settings.tagline ? html`<p>${ctx.settings.tagline}</p>` : ''}
             </div>
             <nav>
               ${chat ? html`<a href="${chat}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
               ${ctx.settings.instagram ? html`<a href="https://instagram.com/${ctx.settings.instagram}" target="_blank" rel="noopener">Instagram @${ctx.settings.instagram}</a>` : ''}
-              <a href="${base(ctx)}/sacola">Minha sacola</a>
-              <a href="${base(ctx)}/privacidade">Privacidade</a>
+              <a href="${ctx.base}/sacola">Minha sacola</a>
+              <a href="${ctx.base}/privacidade">Privacidade</a>
             </nav>
           </div>
         </footer>
@@ -111,7 +121,7 @@ function layout(
           <div class="list"></div>
           <footer>
             <p class="sum"><span>Total</span><b data-total></b></p>
-            <a class="btn accent wide" data-checkout href="${base(ctx)}/sacola">Finalizar pedido</a>
+            <a class="btn accent wide" data-checkout href="${ctx.base}/sacola">Finalizar pedido</a>
             <button type="button" class="btn ghost wide" data-close-bag>Continuar comprando</button>
           </footer>
         </aside>
@@ -210,20 +220,20 @@ export function homePage(ctx: SiteContext, products: PublicProduct[], category: 
   return layout(ctx, {
     title: category ? `${category} · ${ctx.title}` : ctx.title,
     image: products.find((p) => p.images[0])?.images[0]?.largeUrl,
-    path: categoryLink(ctx, category).replace('#colecao', ''),
+    path: categoryQuery(category),
     body,
   })
 }
 
 export function productPage(ctx: SiteContext, p: PublicProduct) {
-  const url = `${ctx.origin}${productPath(ctx, p)}`
+  const url = `${ctx.siteUrl}${productSuffix(p)}`
   const cover = p.images[0]
   // começa na cor da foto de capa (se ela for de uma cor), para foto e tamanhos combinarem
   const firstColor = p.colors.find((c) => c.color === cover?.color)?.color ?? p.colors[0]?.color
   const ask = whatsappLink(ctx, `Olá! Tenho interesse em: ${p.name}\n${url}`)
   const off = discount(p)
   const body = html` <nav class="crumbs">
-      <a href="${base(ctx)}">Início</a
+      <a href="${home(ctx)}">Início</a
       >${p.category ? html` / <a href="${categoryLink(ctx, p.category)}">${p.category}</a>` : ''} / ${p.name}
     </nav>
     <article class="product">
@@ -281,7 +291,7 @@ export function productPage(ctx: SiteContext, p: PublicProduct) {
     </article>
     ${!p.soldOut ? html`<div class="buybar"><span class="p">${priceHtml(p)}</span><button type="button" class="btn accent">Escolher tamanho</button></div>` : ''}
     <script type="application/json" id="product-data">
-      ${json({ name: p.name, url, colors: p.colors, whatsapp: ctx.settings.whatsapp, priceCents: p.priceCents, image: cover?.thumbUrl ?? null })}
+      ${json({ name: p.name, url, path: productPath(ctx, p), colors: p.colors, whatsapp: ctx.settings.whatsapp, priceCents: p.priceCents, image: cover?.thumbUrl ?? null })}
     </script>
     <script>
       ${raw(PRODUCT_SCRIPT)}
@@ -290,7 +300,7 @@ export function productPage(ctx: SiteContext, p: PublicProduct) {
     title: `${p.name} · ${ctx.title}`,
     description: p.description?.slice(0, 160) ?? `${p.name} — ${price(p)}`,
     image: cover?.largeUrl,
-    path: productPath(ctx, p),
+    path: productSuffix(p),
     body,
   })
 }
@@ -308,7 +318,7 @@ export function cartPage(ctx: SiteContext) {
         <p class="bag-total"><span>Total</span><strong id="bag-total"></strong></p>
       </div>
       <p id="bag-empty" class="empty" hidden>
-        Sua sacola está vazia.<br /><br /><a class="btn accent" href="${base(ctx)}">Ver as peças</a>
+        Sua sacola está vazia.<br /><br /><a class="btn accent" href="${home(ctx)}">Ver as peças</a>
       </p>
       <form id="checkout" class="panel checkout" hidden>
         <h2>Finalizar pedido</h2>
@@ -350,7 +360,7 @@ export function cartPage(ctx: SiteContext) {
         <label class="check"
           ><input type="checkbox" name="consent" required />
           <span
-            >Li e aceito a <a href="${base(ctx)}/privacidade" target="_blank">política de privacidade</a>.</span
+            >Li e aceito a <a href="${ctx.base}/privacidade" target="_blank">política de privacidade</a>.</span
           ></label
         >
         <p id="form-error" class="warn" hidden></p>
@@ -363,7 +373,7 @@ export function cartPage(ctx: SiteContext) {
         <p style="margin:20px 0 10px">
           ${ctx.settings.whatsapp ? html`<a class="btn wa wide" data-wa href="#" target="_blank" rel="noopener">${ICON.wa} Enviar o pedido no WhatsApp</a>` : ''}
         </p>
-        <a class="btn ghost wide" href="${base(ctx)}">Continuar vendo as peças</a>
+        <a class="btn ghost wide" href="${home(ctx)}">Continuar vendo as peças</a>
       </div>
     </div>
     <script type="application/json" id="cart-data">
@@ -372,14 +382,14 @@ export function cartPage(ctx: SiteContext) {
     <script>
       ${raw(CART_SCRIPT)}
     </script>`
-  return layout(ctx, { title: `Sacola · ${ctx.title}`, path: `${base(ctx)}/sacola`, body })
+  return layout(ctx, { title: `Sacola · ${ctx.title}`, path: '/sacola', body })
 }
 
 /** Política de privacidade (LGPD, docs/11 §6): o que é guardado e para quê. */
 export function privacyPage(ctx: SiteContext) {
   return layout(ctx, {
     title: `Privacidade · ${ctx.title}`,
-    path: `${base(ctx)}/privacidade`,
+    path: '/privacidade',
     body: html`<section class="about text-left" style="margin-top:40px">
       <h1>Política de privacidade</h1>
       <p>
@@ -399,13 +409,46 @@ export function privacyPage(ctx: SiteContext) {
 export function notFoundPage(ctx: SiteContext) {
   return layout(ctx, {
     title: `Página não encontrada · ${ctx.title}`,
-    path: base(ctx),
+    path: '',
     body: html`<section class="hero" style="text-align:center;grid-template-columns:1fr">
       <div>
         <h1>Peça não encontrada</h1>
         <p class="lead" style="margin:0 auto 24px">Ela pode ter saído do site.</p>
-        <a class="btn accent" href="${base(ctx)}">Ver todas as peças</a>
+        <a class="btn accent" href="${home(ctx)}">Ver todas as peças</a>
       </div>
     </section>`,
   })
+}
+
+/** Domínio próprio de loja suspensa ou com o site desligado: não diz o motivo. */
+export function offlinePage() {
+  return html`<!doctype html>
+    <html lang="pt-BR">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <title>Loja fora do ar</title>
+        <style>
+          body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            box-sizing: border-box;
+            text-align: center;
+            font-family: system-ui, sans-serif;
+            color: #1f1b24;
+            background: #faf8f9;
+          }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>Loja fora do ar no momento</h1>
+          <p>Volte em breve.</p>
+        </main>
+      </body>
+    </html>`
 }

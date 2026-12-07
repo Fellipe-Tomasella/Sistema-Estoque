@@ -99,7 +99,7 @@ alterar senha, sair de todos os aparelhos, exportar dados (ZIP), tema.
 ### 3.9 Administração (`/admin`, só de quem cuida do sistema)
 Login e topo escuros, para não confundir com o painel de uma loja. **Empresas**: situação, e-mail, último acesso e vendas em
 30 dias; “Nova empresa” termina no link para a dona criar a senha. **Empresa**: uso, contas, anotações, suspender/reativar,
-“Acessar como suporte” e histórico. Durante o suporte, as telas da loja (PDV incluído) ganham faixa e moldura âmbar com “Sair do suporte”.
+“Acessar como suporte”, histórico e **Site e domínio** (cadastrar o domínio próprio, registros de DNS a criar, “Aguardando DNS” → “Preparando HTTPS” → “No ar”). Durante o suporte, as telas da loja (PDV incluído) ganham faixa e moldura âmbar com “Sair do suporte”.
 
 ## 4. Mensagens (exemplos de tom)
 

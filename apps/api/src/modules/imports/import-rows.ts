@@ -1,5 +1,5 @@
 // Regras puras da importação (RN-IMP-01…04): normaliza linhas, aponta erros e agrupa em produtos.
-import { normalizeSize, parseBRL } from '@estoque/shared'
+import { normalizeSize, parseBRL } from '@hyperstore/shared'
 import type { RawRow } from './spreadsheet-reader'
 
 export const REQUIRED_COLUMNS = ['produto', 'cor', 'tamanho', 'preco', 'quantidade'] as const

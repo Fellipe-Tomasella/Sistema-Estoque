@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { compareSizes, formatBRL } from '@estoque/shared'
+import { compareSizes, formatBRL } from '@hyperstore/shared'
 import { Trash2 } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import MoneyInput from '@/components/common/MoneyInput.vue'

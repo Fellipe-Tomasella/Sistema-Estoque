@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MoneyMethod } from '@estoque/shared'
+import type { MoneyMethod } from '@hyperstore/shared'
 import { Banknote, ChevronDown, CircleX, HandCoins, LoaderCircle } from '@lucide/vue'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'

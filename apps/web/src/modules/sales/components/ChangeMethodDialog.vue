@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CardType, MoneyMethod } from '@estoque/shared'
+import type { CardType, MoneyMethod } from '@hyperstore/shared'
 import { LoaderCircle } from '@lucide/vue'
 import { ref, watch } from 'vue'
 import { toast } from 'vue-sonner'

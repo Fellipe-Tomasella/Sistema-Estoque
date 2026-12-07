@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatBRL } from '@estoque/shared'
+import { formatBRL } from '@hyperstore/shared'
 import { ref, watch } from 'vue'
 import { cn } from '@/lib/utils'
 

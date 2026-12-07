@@ -5,7 +5,7 @@ import {
   PAYMENT_STATUSES_OF_SALE,
   SALE_STATUSES,
   SHIPPING_STATUSES,
-} from '@estoque/shared'
+} from '@hyperstore/shared'
 import { t } from 'elysia'
 import { OneOf } from '../../shared/schemas'
 import { AddressBody } from '../customers/customers.schemas'

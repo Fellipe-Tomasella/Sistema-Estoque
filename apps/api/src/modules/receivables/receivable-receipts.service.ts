@@ -1,4 +1,4 @@
-import { formatBRL } from '@estoque/shared'
+import { formatBRL } from '@hyperstore/shared'
 import { db } from '../../db/client'
 import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors'
 import { isUniqueViolation } from '../../shared/sql'

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { APP_NAME } from '@hyperstore/shared'
 import { Shirt } from '@lucide/vue'
 import { useRoute } from 'vue-router'
 import { cn } from '@/lib/utils'
@@ -20,7 +21,7 @@ const { pendingCount, webOrdersCount } = useDashboard()
       </div>
       <div class="min-w-0 leading-tight">
         <p class="truncate font-semibold">{{ storeName }}</p>
-        <p class="text-xs text-muted-foreground">Painel de gestão</p>
+        <p class="text-xs text-muted-foreground">{{ APP_NAME }}</p>
       </div>
     </RouterLink>
 

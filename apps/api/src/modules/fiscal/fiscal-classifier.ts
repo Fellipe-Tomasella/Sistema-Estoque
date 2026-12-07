@@ -1,5 +1,5 @@
 // Classificação fiscal da venda na confirmação (RN-FIS-01…05). O sistema organiza e sinaliza; não emite nota.
-import type { BuyerType, FiscalRequirement } from '@estoque/shared'
+import type { BuyerType, FiscalRequirement } from '@hyperstore/shared'
 
 export interface FiscalInput {
   customerDocumentType: 'cpf' | 'cnpj' | null

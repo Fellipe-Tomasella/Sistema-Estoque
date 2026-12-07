@@ -1,4 +1,4 @@
-import { DOCUMENT_TYPES } from '@estoque/shared'
+import { DOCUMENT_TYPES } from '@hyperstore/shared'
 import { sql } from 'drizzle-orm'
 import { boolean, index, jsonb, pgEnum, pgTable, text, uniqueIndex } from 'drizzle-orm/pg-core'
 import { createdAt, id, updatedAt } from './columns'

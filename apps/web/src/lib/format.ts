@@ -1,5 +1,5 @@
 // Formatação só na borda (UI): valores em centavos e datas AAAA-MM-DD vindos da API.
-export { formatBRL } from '@estoque/shared'
+export { formatBRL } from '@hyperstore/shared'
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 const timeFormat = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })

@@ -1,16 +1,16 @@
-import { formatBRL } from '@estoque/shared'
+import { formatBRL } from '@hyperstore/shared'
 import type { WebOrder, WebOrderItem } from '../../db/schema'
 import type { MailMessage } from '../../shared/mailer'
 import { type Html, html, raw } from '../storefront/site/html'
 
 export interface EmailContext {
   storeTitle: string
-  /** Endereço do sistema (APP_ORIGIN): link do pedido no painel e da loja. */
+  /** Endereço do sistema (APP_ORIGIN): link do pedido no painel. */
   origin: string
   storeWhatsapp: string | null
   accentColor: string
-  /** Caminho da loja (`/jooliv-lingeries`), quando configurado. */
-  storePath: string | null
+  /** Endereço do site da loja (domínio próprio, se no ar), quando configurado. */
+  storeUrl: string | null
   /** Quem recebe os pedidos: a cliente responde direto para ela. */
   sellerEmail: string | null
 }
@@ -67,7 +67,7 @@ function frame(ctx: EmailContext, preheader: string, content: Html) {
                   <td
                     style="padding:16px 32px 28px;border-top:1px solid #f0e8ec;color:#8a7f87;font-size:12px;line-height:1.5;text-align:center"
                   >
-                    ${ctx.storePath ? html`<a href="${ctx.origin}${ctx.storePath}" style="color:${raw(accent)};text-decoration:none;font-weight:600">Visite a loja</a><br />` : ''}
+                    ${ctx.storeUrl ? html`<a href="${ctx.storeUrl}" style="color:${raw(accent)};text-decoration:none;font-weight:600">Visite a loja</a><br />` : ''}
                     Este e-mail não é documento fiscal.
                   </td>
                 </tr>

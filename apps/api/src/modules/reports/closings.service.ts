@@ -1,4 +1,4 @@
-import { MONEY_METHODS, type MoneyMethod } from '@estoque/shared'
+import { MONEY_METHODS, type MoneyMethod } from '@hyperstore/shared'
 import { db } from '../../db/client'
 import { ValidationError } from '../../shared/errors'
 import type { AuditService } from '../audit/audit.service'

@@ -1,5 +1,5 @@
 // Distribuição de um recebimento entre as dívidas da cliente (RN-FIA-04/05). Regras puras.
-import { formatBRL } from '@estoque/shared'
+import { formatBRL } from '@hyperstore/shared'
 import { BusinessRuleError, ValidationError } from '../../shared/errors'
 
 export interface OpenDebt {

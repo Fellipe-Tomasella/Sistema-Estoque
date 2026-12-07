@@ -1,5 +1,5 @@
 // Cliente HTTP tipado: os tipos de rotas, corpos e respostas vêm direto da API (Eden Treaty).
-import type { App } from '@estoque/api'
+import type { App } from '@hyperstore/api'
 import { treaty } from '@elysiajs/eden'
 
 /**

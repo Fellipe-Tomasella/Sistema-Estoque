@@ -1,4 +1,4 @@
-import { stockStatus } from '@estoque/shared'
+import { stockStatus } from '@hyperstore/shared'
 import type { Product, ProductImage, Variant } from '../../db/schema'
 import { mediaUrl } from '../../shared/media-storage'
 

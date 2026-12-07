@@ -12,6 +12,8 @@ import { CancellationsService } from './modules/cancellations/cancellations.serv
 import { CompaniesRepository } from './modules/companies/companies.repository'
 import { CompaniesService } from './modules/companies/companies.service'
 import { CompanyDirectory } from './modules/companies/company-directory'
+import { NetworkDomainProbe } from './modules/companies/domain-probe'
+import { DomainsService } from './modules/companies/domains.service'
 import { CustomersRepository } from './modules/customers/customers.repository'
 import { CustomersService } from './modules/customers/customers.service'
 import { ExportsRepository } from './modules/exports/exports.repository'
@@ -143,7 +145,8 @@ export function createContainer() {
 
   return {
     directory,
-    companies: new CompaniesService(repositories.companies, directory, auth, settings, mailer),
+    companies: new CompaniesService(repositories.companies, directory, auth, settings, mailer, media),
+    domains: new DomainsService(repositories.companies, directory, new NetworkDomainProbe(), env.serverIp),
     adminAuth: new AdminAuthService(new AdminRepository(platformDb)),
     mailer,
     media,

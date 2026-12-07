@@ -1,4 +1,4 @@
-import { TAX_REGIMES } from '@estoque/shared'
+import { TAX_REGIMES } from '@hyperstore/shared'
 import { t } from 'elysia'
 import { OneOf } from '../../shared/schemas'
 

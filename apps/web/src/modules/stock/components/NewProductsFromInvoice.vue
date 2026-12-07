@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { matchKey } from '@estoque/shared'
+import { matchKey } from '@hyperstore/shared'
 import { LoaderCircle, PackagePlus } from '@lucide/vue'
 import { useMutation } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'

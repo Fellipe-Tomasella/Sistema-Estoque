@@ -1,4 +1,4 @@
-import { internalEan13, normalizeBarcode, normalizeSize, productCode, sizeSort, variantSku } from '@estoque/shared'
+import { internalEan13, normalizeBarcode, normalizeSize, productCode, sizeSort, variantSku } from '@hyperstore/shared'
 import { db, type DbOrTx } from '../../db/client'
 import type { Product, Variant } from '../../db/schema'
 import { BusinessRuleError, ConflictError, NotFoundError, ValidationError } from '../../shared/errors'
